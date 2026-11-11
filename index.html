@@ -1,1158 +1,165 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بازی برنامه‌ریزی پوکر سالاد میوه</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- HTML2Canvas for image saving -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
-            color: #374151;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            text-align: center;
-            flex-direction: column;
-            padding: 2rem 1rem;
-        }
-        .container {
-            background-color: #fff;
-            padding: 2.5rem;
-            border-radius: 1.5rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            max-width: 95%;
-            width: 800px;
-        }
-        .tab-buttons {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid #e5e7eb;
-            flex-wrap: wrap;
-        }
-        .tab-button {
-            padding: 0.75rem 1.5rem;
-            font-weight: bold;
-            color: #6b7280;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-bottom: 2px solid transparent;
-            margin-bottom: -2px;
-        }
-        .tab-button.active {
-            color: #10b981;
-            border-bottom-color: #10b981;
-        }
-        .tab-button.disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .navigation-buttons {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 2rem;
-        }
-        .fruit-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-        .fruit-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            border-radius: 0.75rem;
-            padding: 1rem;
-            background-color: #f9fafb;
-            border: 2px solid transparent;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-        }
-        .fruit-item.unvoted {
-            border-color: #ef4444;
-            background-color: #fef2f2;
-        }
-        .fruit-emoji {
-            font-size: 4rem;
-            margin-bottom: 0.5rem;
-        }
-        .story-points-select {
-            margin-top: 0.75rem;
-            width: 80px;
-            text-align: center;
-            border-radius: 0.5rem;
-            border: 1px solid #d1d5db;
-            padding: 0.5rem;
-            background-color: white;
-        }
-        .hidden {
-            display: none;
-        }
-        .results-section {
-            margin-top: 2rem;
-            padding: 1.5rem;
-            background-color: #f0fdf4;
-            border-radius: 1rem;
-            border: 1px solid #d1fae5;
-        }
-        .cards-container {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-        .card {
-            background-color: #4b5563;
-            color: #fff;
-            padding: 1rem;
-            border-radius: 0.5rem;
-            font-size: 1.5rem;
-            font-weight: bold;
-            width: 60px;
-            height: 90px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .results-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-        .result-card {
-            background-color: #f9fafb;
-            padding: 1.5rem;
-            border-radius: 1rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        .total-points {
-            background-color: #10b981;
-            color: white;
-            padding: 1.5rem;
-            border-radius: 1rem;
-            margin-top: 2rem;
-            font-size: 1.5rem;
-            font-weight: bold;
-        }
-        .alert-message {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: #f87171;
-            color: white;
-            padding: 1rem 2rem;
-            border-radius: 0.75rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            z-index: 1000;
-            display: none;
-        }
-        .button-primary {
-            background-color: #10b981;
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-        }
-        .button-primary:hover {
-            background-color: #059669;
-        }
-        .button-secondary {
-            background-color: #3b82f6;
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-        }
-        .button-secondary:hover {
-            background-color: #2563eb;
-        }
-        .button-back {
-            background-color: #6b7280;
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.5rem;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-        }
-        .button-back:hover {
-            background-color: #4b5563;
-        }
-        .summary-card {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
-            padding: 1.5rem;
-            border-radius: 1rem;
-            margin-top: 2rem;
-            text-align: center;
-        }
-        .summary-value {
-            font-size: 2.5rem;
-            font-weight: bold;
-            margin: 0.5rem 0;
-        }
-        .pmpiran-logo {
-            width: 200px;
-            height: auto;
-            margin: 1rem auto;
-            display: block;
-        }
-        .website-link {
-            display: inline-block;
-            margin-top: 1rem;
-            padding: 0.75rem 1.5rem;
-            background-color: #3b82f6;
-            color: white;
-            text-decoration: none;
-            border-radius: 0.5rem;
-            font-weight: bold;
-            transition: background-color 0.3s ease;
-        }
-        .website-link:hover {
-            background-color: #2563eb;
-        }
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-top: 1.5rem;
-            flex-wrap: wrap;
-        }
-        .social-link {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            color: white;
-            font-size: 1.5rem;
-            transition: all 0.3s ease;
-            text-decoration: none;
-        }
-        .social-link.instagram {
-            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-        }
-        .social-link.telegram {
-            background-color: #0088cc;
-        }
-        .social-link.linkedin {
-            background-color: #0077b5;
-        }
-        .social-link:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        }
-        .founder-linkedin {
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid #e5e7eb;
-        }
-        .fruit-selection {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: center;
-            margin: 1.5rem 0;
-        }
-        .fruit-option {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 0.5rem;
-            border: 2px solid #e5e7eb;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        .fruit-option.selected {
-            border-color: #10b981;
-            background-color: #f0fdf4;
-        }
-        .fruit-option:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        .selection-emoji {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-        }
-        .report-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1.5rem;
-            direction: rtl;
-        }
-        .report-table th, .report-table td {
-            border: 1px solid #e5e7eb;
-            padding: 0.75rem;
-            text-align: center;
-        }
-        .report-table th {
-            background-color: #f9fafb;
-            font-weight: bold;
-        }
-        .report-table tr:nth-child(even) {
-            background-color: #f3f4f6;
-        }
-        .download-btn {
-            background-color: #10b981;
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 0.375rem;
-            text-decoration: none;
-            display: inline-block;
-            margin-top: 1rem;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فیت‌یار | مدیریت تمرینات بدنسازی</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap');
+    * { font-family: 'Vazirmatn', system-ui, sans-serif; }
+    body { background: #08111f; color: #e5edf7; }
+    .glass { background: rgba(15, 23, 42, .72); border: 1px solid rgba(148, 163, 184, .18); box-shadow: 0 24px 80px rgba(0,0,0,.28); backdrop-filter: blur(18px); }
+    .chip { border: 1px solid rgba(45, 212, 191, .3); background: rgba(20, 184, 166, .1); color: #99f6e4; }
+    .muscle { cursor: pointer; transition: .2s ease; fill: #1f2a44; stroke: #38bdf8; stroke-width: 1.5; }
+    .muscle:hover, .muscle.active { fill: #14b8a6; filter: drop-shadow(0 0 12px rgba(45,212,191,.75)); transform: translateY(-1px); }
+    .tab:disabled { opacity: .5; cursor: not-allowed; }
+    .tab.active { color: #0f172a; background: #67e8f9; }
+    .card { background: linear-gradient(145deg, rgba(30,41,59,.94), rgba(15,23,42,.94)); border: 1px solid rgba(148,163,184,.16); }
+    .light body, body.light { background: #f4f7fb; color: #0f172a; }
+    body.light .glass, body.light .card { background: rgba(255,255,255,.92); color: #0f172a; border-color: rgba(15,23,42,.08); }
+    body.light .muted { color: #475569; }
+    .progress { height: .55rem; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .bar { height: 100%; background: linear-gradient(90deg,#22d3ee,#34d399); border-radius: 999px; }
+  </style>
 </head>
 <body>
+  <main class="min-h-screen overflow-hidden relative">
+    <div class="absolute inset-0 -z-10 opacity-60" style="background: radial-gradient(circle at 20% 20%, #0ea5e9 0, transparent 25%), radial-gradient(circle at 80% 0%, #14b8a6 0, transparent 22%), radial-gradient(circle at 50% 90%, #6366f1 0, transparent 28%);"></div>
 
-<div class="container">
-    <!-- Tab Navigation -->
-    <div class="tab-buttons">
-        <button id="tab-enter" class="tab-button active">ورود</button>
-        <button id="tab-scenario" class="tab-button">سناریو بازی</button>
-        <button id="tab-info" class="tab-button">برنامه‌ریزی پوکر</button>
-        <button id="tab-vote" class="tab-button disabled">امتیاز دادن</button>
-        <button id="tab-results" class="tab-button disabled hidden">نتایج</button>
-        <button id="tab-reports" class="tab-button">گزارش‌ها</button>
-        <button id="tab-pmpiran" class="tab-button">PMPiran</button>
-    </div>
+    <header class="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div>
+        <p class="chip inline-flex rounded-full px-3 py-1 text-sm mb-3">نسخه نمونه اندروید/PWA با رابط فارسی و RTL</p>
+        <h1 class="text-3xl md:text-5xl font-extrabold">فیت‌یار؛ مربی هوشمند بدنسازی</h1>
+        <p class="muted text-slate-300 mt-3 max-w-2xl">آموزش حرکات، ساخت برنامه تمرینی، ثبت رکورد، گزارش پیشرفت و پیشنهادهای هوشمند برای مبتدی تا حرفه‌ای.</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="themeToggle" class="rounded-2xl px-4 py-3 bg-white/10 border border-white/10">🌓 حالت روشن/تیره</button>
+        <button class="rounded-2xl px-4 py-3 bg-cyan-300 text-slate-950 font-bold">نصب اپلیکیشن</button>
+      </div>
+    </header>
 
-    <!-- Tab Content -->
-    <div id="tab-content-enter" class="tab-content">
-        <h1 class="text-3xl font-bold mb-6">به بازی برنامه‌ریزی پوکر خوش آمدید!</h1>
-        <p class="mb-4">برای شروع، نام گروه خود را وارد کنید.</p>
-        <input type="text" id="groupName" placeholder="نام گروه" class="w-full px-4 py-2 mb-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
-        <button id="startButton" class="button-primary w-full">
-            شروع بازی
-        </button>
-    </div>
+    <section class="max-w-7xl mx-auto px-4 grid lg:grid-cols-[1.05fr_.95fr] gap-6 pb-10">
+      <div class="glass rounded-[2rem] p-5 md:p-8">
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button class="tab active rounded-full px-4 py-2" data-view="front">نمای جلو</button>
+          <button class="tab rounded-full px-4 py-2 bg-white/10" data-view="back">نمای پشت</button>
+          <button class="tab rounded-full px-4 py-2 bg-white/10" data-view="side" disabled>نمای جانبی (فعلاً در دسترس نیست)</button>
+        </div>
+        <div class="grid md:grid-cols-[330px_1fr] gap-6 items-center">
+          <svg id="bodyMap" viewBox="0 0 220 440" class="w-full max-w-[330px] mx-auto" role="img" aria-label="نقشه تعاملی عضلات بدن">
+            <circle cx="110" cy="36" r="24" fill="#334155" stroke="#94a3b8"/>
+            <rect class="muscle" data-muscle="کول" x="82" y="62" width="56" height="24" rx="12"/>
+            <path class="muscle front-part" data-muscle="سینه" d="M65 90 C84 70 136 70 155 90 L142 145 L78 145 Z"/>
+            <path class="muscle back-part hidden" data-muscle="زیربغل" d="M58 95 C72 80 148 80 162 95 L148 175 L72 175 Z"/>
+            <rect class="muscle" data-muscle="سرشانه" x="38" y="92" width="34" height="58" rx="17"/><rect class="muscle" data-muscle="سرشانه" x="148" y="92" width="34" height="58" rx="17"/>
+            <rect class="muscle front-part" data-muscle="جلو بازو" x="28" y="150" width="34" height="78" rx="17"/><rect class="muscle front-part" data-muscle="جلو بازو" x="158" y="150" width="34" height="78" rx="17"/>
+            <rect class="muscle back-part hidden" data-muscle="پشت بازو" x="28" y="150" width="34" height="78" rx="17"/><rect class="muscle back-part hidden" data-muscle="پشت بازو" x="158" y="150" width="34" height="78" rx="17"/>
+            <rect class="muscle" data-muscle="ساعد" x="21" y="224" width="30" height="78" rx="15"/><rect class="muscle" data-muscle="ساعد" x="169" y="224" width="30" height="78" rx="15"/>
+            <rect class="muscle front-part" data-muscle="شکم" x="82" y="148" width="56" height="78" rx="18"/>
+            <rect class="muscle front-part" data-muscle="پهلو" x="62" y="150" width="24" height="80" rx="12"/><rect class="muscle front-part" data-muscle="پهلو" x="134" y="150" width="24" height="80" rx="12"/>
+            <rect class="muscle back-part hidden" data-muscle="فیله کمر" x="78" y="150" width="64" height="82" rx="18"/>
+            <path class="muscle" data-muscle="باسن" d="M72 232 Q110 255 148 232 L155 280 Q110 300 65 280 Z"/>
+            <rect class="muscle front-part" data-muscle="چهارسر ران" x="65" y="278" width="38" height="96" rx="19"/><rect class="muscle front-part" data-muscle="چهارسر ران" x="117" y="278" width="38" height="96" rx="19"/>
+            <rect class="muscle back-part hidden" data-muscle="همسترینگ" x="65" y="278" width="38" height="96" rx="19"/><rect class="muscle back-part hidden" data-muscle="همسترینگ" x="117" y="278" width="38" height="96" rx="19"/>
+            <rect class="muscle" data-muscle="ساق پا" x="68" y="374" width="32" height="58" rx="16"/><rect class="muscle" data-muscle="ساق پا" x="120" y="374" width="32" height="58" rx="16"/>
+          </svg>
+          <div>
+            <h2 class="text-2xl font-bold mb-3">انتخاب عضله</h2>
+            <p class="muted text-slate-300 mb-4">روی عضله کلیک کنید تا حرکات مرتبط، عضلات اصلی و کمکی، سطح سختی و نکات ایمنی نمایش داده شود.</p>
+            <div id="selectedMuscle" class="text-4xl font-extrabold text-cyan-200 mb-4">سینه</div>
+            <div id="exerciseList" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
 
-    <div id="tab-content-scenario" class="tab-content hidden">
-        <p id="displayGroupName" class="mb-4 text-gray-500"></p>
-        <h1 class="text-3xl font-bold mb-2">سناریوی بازی</h1>
-        <p class="mb-6 text-gray-700 leading-relaxed text-right">
-            در این بازی، شما و تیم‌تان باید با هم یک سالاد میوه درست کنید. هر میوه یک تسک یا "استوری" است. برای درست کردن سالاد، باید با هم برای هر میوه امتیاز داستان (Story Point) تعیین کنید. تیم شما باید تلاش لازم را تخمین زده و برای هر میوه توافق کند که چقدر استوری پوینت دارد.
-        </p>
-        
-        <div class="bg-yellow-50 p-4 rounded-xl mb-4">
-            <h3 class="text-xl font-bold mb-4 text-center">لطفاً ۱۰ میوه را برای سالاد خود انتخاب کنید:</h3>
-            <div class="fruit-selection" id="fruitSelection">
-                <!-- میوه‌ها برای انتخاب در اینجا نمایش داده می‌شوند -->
-            </div>
-            <p id="selectionCount" class="text-center mt-4 font-bold">0 میوه انتخاب شده از ۱۰ میوه</p>
+      <aside class="space-y-6">
+        <div class="card rounded-[2rem] p-6">
+          <h2 class="text-2xl font-bold mb-4">ثبت تمرین امروز</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <input class="rounded-xl bg-white/10 p-3 border border-white/10" placeholder="تعداد ست" value="4">
+            <input class="rounded-xl bg-white/10 p-3 border border-white/10" placeholder="تکرار" value="10">
+            <input class="rounded-xl bg-white/10 p-3 border border-white/10" placeholder="وزن (kg)" value="60">
+            <input class="rounded-xl bg-white/10 p-3 border border-white/10" placeholder="استراحت" value="90 ثانیه">
+            <input class="rounded-xl bg-white/10 p-3 border border-white/10" placeholder="RPE" value="8">
+            <input class="rounded-xl bg-white/10 p-3 border border-white/10" placeholder="احساس" value="پر انرژی">
+          </div>
+          <textarea class="mt-3 w-full rounded-xl bg-white/10 p-3 border border-white/10" placeholder="یادداشت جلسه">فرم حرکت خوب بود؛ هفته بعد ۲.۵ کیلو افزایش.</textarea>
+          <button id="saveWorkout" class="mt-3 w-full rounded-xl bg-emerald-400 text-slate-950 font-bold py-3">ثبت تمرین</button>
         </div>
-        
-        <div class="navigation-buttons">
-            <button id="nextToInfo" class="button-secondary" disabled>
-                ادامه
-            </button>
+        <div class="card rounded-[2rem] p-6">
+          <h2 class="text-2xl font-bold mb-4">رکوردها و نمودار پیشرفت</h2>
+          <div class="grid grid-cols-2 gap-3 text-center mb-5">
+            <div class="rounded-2xl bg-white/10 p-4"><b>۱RM</b><p class="text-2xl text-cyan-200">۸۲kg</p></div>
+            <div class="rounded-2xl bg-white/10 p-4"><b>حجم</b><p class="text-2xl text-cyan-200">۲۴۰۰</p></div>
+          </div>
+          <canvas id="progressChart" height="160"></canvas>
         </div>
-    </div>
-    
-    <div id="tab-content-info" class="tab-content hidden">
-        <p id="displayGroupName2" class="mb-4 text-gray-500"></p>
-        <h1 class="text-3xl font-bold mb-2">برنامه‌ریزی پوکر</h1>
-        <div class="mb-6 text-right">
-            <h2 class="text-xl font-bold mb-2">🔹 تعریف استوری پوینت</h2>
-            <p class="text-gray-700 leading-relaxed">
-                استوری پوینت یک واحد نسبی برای اندازه‌گیری حجم کار هست.
-                <br>
-                «کاری که ۱۰ استوری پوینت هست، تقریباً ده برابر انرژی و تلاش بیشتری از کاری می‌خواد که ۱ استوری پوینت هست.»
-                <br>
-                استوری پوینت زمان دقیق نیست؛ بلکه ترکیبیه از:
-                <br>
-                <strong>پیچیدگی کار</strong> (سختی حل مسئله)
-                <br>
-                <strong>ریسک و عدم قطعیت</strong> (میزان ناشناخته بودن)
-                <br>
-                <strong>اندازه یا حجم کار</strong>
-            </p>
-        </div>
-        <div class="mb-6 text-right">
-            <h2 class="text-xl font-bold mb-2">🔹 چرا از استوری پوینت استفاده می‌کنیم؟</h2>
-            <p class="text-gray-700 leading-relaxed">
-                چون تخمین ساعت معمولاً دقیق درنمیاد و باعث بحث و کشمکش می‌شه.
-                <br>
-                استوری پوینت باعث می‌شه تیم‌ها به صورت نسبی آیتم‌ها رو با هم مقایسه کنن.
-                <br>
-                مثلا بگن: «کار A حدوداً دو برابر سخت‌تر از کار B هست» → پس اگر B = 3 پوینت، A = 6 پوینت.
-            </p>
-        </div>
-        <div class="mb-6 text-right">
-            <h2 class="text-xl font-bold mb-2">🔹 مقیاس رایج</h2>
-            <p class="text-gray-700 leading-relaxed">
-                بیشتر تیم‌ها از سری فیبوناچی استفاده می‌کنن:
-            </p>
-            <div class="cards-container">
-                <div class="card">1</div>
-                <div class="card">2</div>
-                <div class="card">3</div>
-                <div class="card">5</div>
-                <div class="card">8</div>
-                <div class="card">13</div>
-                <div class="card">20</div>
-                <div class="card">40</div>
-                <div class="card">100</div>
-                <div class="card">200</div>
-            </div>
-            <p class="text-gray-700 leading-relaxed mt-2">
-                (هر چه عدد بالاتر می‌ره، عدم قطعیت بیشتره.)
-            </p>
-        </div>
-        
-        <div class="navigation-buttons">
-            <button id="backToScenario" class="button-back">
-                بازگشت
-            </button>
-            <button id="nextToVote" class="button-secondary">
-                شروع رأی‌گیری
-            </button>
-        </div>
-    </div>
+      </aside>
+    </section>
 
-    <div id="tab-content-vote" class="tab-content hidden">
-        <p id="displayGroupName3" class="mb-4 text-gray-500"></p>
-        <h2 class="text-2xl font-bold mb-6">استوری: درست کردن سالاد میوه</h2>
-        <p class="mb-4">استوری پوینت هر میوه را در کادر مربوطه انتخاب کنید.</p>
-        <div class="fruit-grid" id="fruitGrid">
-            <!-- میوه‌های انتخاب شده و فیلدهای امتیاز آن‌ها اینجا اضافه می‌شوند -->
-        </div>
-        
-        <div class="navigation-buttons">
-            <button id="backToInfo" class="button-back">
-                بازگشت
-            </button>
-            <button id="submitVotes" class="button-primary">
-                ثبت رأی‌ها و مشاهده نتایج
-            </button>
-        </div>
+    <section class="max-w-7xl mx-auto px-4 grid md:grid-cols-3 gap-6 pb-10">
+      <div class="card rounded-[2rem] p-6 md:col-span-2">
+        <h2 class="text-2xl font-bold mb-4">برنامه تمرینی نمونه</h2>
+        <div id="plans" class="grid sm:grid-cols-3 gap-4"></div>
+      </div>
+      <div class="card rounded-[2rem] p-6">
+        <h2 class="text-2xl font-bold mb-4">فیلتر و جستجو</h2>
+        <input id="search" class="w-full rounded-xl bg-white/10 p-3 border border-white/10 mb-3" placeholder="جستجوی حرکت یا عضله...">
+        <div class="flex flex-wrap gap-2" id="filters"></div>
+      </div>
+    </section>
 
-        <div id="resultsSection" class="results-section hidden">
-            <h2 class="text-2xl font-bold mb-6">نتایج اولیه رأی‌گیری</h2>
-            <div id="resultsContainer" class="results-grid">
-                <!-- نتایج اینجا نمایش داده می‌شوند -->
-            </div>
-        </div>
-    </div>
-
-    <div id="tab-content-results" class="tab-content hidden">
-        <p id="displayGroupName4" class="mb-4 text-gray-500"></p>
-        <h2 class="text-2xl font-bold mb-6">نتایج رأی‌گیری</h2>
-        
-        <div class="summary-card">
-            <h3 class="text-xl font-bold">مجموع امتیازات تیم</h3>
-            <div id="totalPoints" class="summary-value">0</div>
-            <p>امتیاز کل استوری پوینت‌های سالاد میوه</p>
-        </div>
-        
-        <div id="finalResultsContainer" class="results-grid mt-6">
-            <!-- نتایج نهایی اینجا نمایش داده می‌شوند -->
-        </div>
-        
-        <div class="mt-8 text-right p-4 bg-gray-100 rounded-lg">
-            <h3 class="text-xl font-bold mb-2">مفهوم ولاسیتی (Velocity)</h3>
-            <p class="text-gray-700 leading-relaxed">
-                با توجه به امتیازهایی که برای هر میوه دادید، اگر تیم شما یک روز کامل فقط سالاد درست کند، چند سالاد میوه می‌تواند درست کند؟
-            </p>
-            <div class="mt-4 flex flex-col sm:flex-row items-center justify-end">
-                <label for="velocityInput" class="text-gray-700 sm:ml-4 mb-2 sm:mb-0">تعداد سالاد:</label>
-                <input type="number" id="velocityInput" placeholder="تعداد" class="w-full sm:w-24 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-left">
-            </div>
-        </div>
-        
-        <div class="navigation-buttons">
-            <button id="backToVote" class="button-back">
-                بازگشت به رأی‌گیری
-            </button>
-            <button id="saveFinalImageButton" class="button-primary">
-                ذخیره نتایج نهایی
-            </button>
-            <button id="saveToStorageButton" class="button-secondary">
-                ذخیره در گزارش‌ها
-            </button>
-        </div>
-    </div>
-
-    <div id="tab-content-reports" class="tab-content hidden">
-        <h2 class="text-3xl font-bold mb-6">گزارش نتایج رأی‌گیری</h2>
-        
-        <div class="bg-blue-50 p-6 rounded-xl mb-6">
-            <h3 class="text-xl font-bold mb-4">نتایج ذخیره شده</h3>
-            <p class="text-gray-700 text-right leading-relaxed mb-4">
-                در این بخش می‌توانید نتایج تمامی جلسات برنامه‌ریزی پوکر را مشاهده و مدیریت کنید.
-            </p>
-            
-            <div class="overflow-x-auto">
-                <table class="report-table">
-                    <thead>
-                        <tr>
-                            <th>تاریخ و زمان</th>
-                            <th>نام گروه</th>
-                            <th>امتیاز کل</th>
-                            <th>جزئیات</th>
-                            <th>عملیات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reportsTableBody">
-                        <!-- داده‌ها اینجا نمایش داده می‌شوند -->
-                    </tbody>
-                </table>
-            </div>
-            
-            <div class="mt-6 flex justify-center gap-4">
-                <button id="clearAllReports" class="button-back">
-                    حذف همه گزارش‌ها
-                </button>
-                <button id="downloadReports" class="button-primary">
-                    دانلود گزارش
-                </button>
-            </div>
-        </div>
-        
-        <div class="navigation-buttons">
-            <button id="backToEnterFromReports" class="button-back">
-                بازگشت به صفحه اصلی
-            </button>
-        </div>
-    </div>
-
-    <div id="tab-content-pmpiran" class="tab-content hidden">
-        <h2 class="text-3xl font-bold mb-6">معرفی PMPiran</h2>
-        
-        <div class="bg-blue-50 p-6 rounded-xl mb-6">
-            <svg class="pmpiran-logo" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
-                <rect x="50" y="50" width="400" height="100" rx="10" fill="#3b82f6" />
-                <text x="250" y="115" font-family="Arial" font-size="40" font-weight="bold" fill="white" text-anchor="middle">PMPiran</text>
-                <text x="250" y="160" font-family="Arial" font-size="20" fill="white" text-anchor="middle">مرجع مدیریت پروژه ایران</text>
-            </svg>
-            
-            <p class="text-gray-700 text-right leading-relaxed mb-4">
-                <strong>PMPiran</strong> مرجع تخصصی مدیریت پروژه ایران است که با هدف توسعه و ترویج دانش مدیریت پروژه در ایران فعالیت می‌کند. این پلتفرم با ارائه مطالب آموزشی، منابع تخصصی و ابزارهای کاربردی، به جامعه مدیریت پروژه ایران خدمات ارزشمندی ارائه می‌دهد.
-            </p>
-            
-            <p class="text-gray-700 text-right leading-relaxed mb-4">
-                PMPiran با گردآوری متخصصان و علاقه‌مندان به مدیریت پروژه، فضایی برای تبادل دانش و تجربیات فراهم کرده و با برگزاری دوره‌های آموزشی، وبینارها و رویدادهای تخصصی، به ارتقای سطح دانش مدیریت پروژه در ایران کمک می‌کند.
-            </p>
-            
-            <p class="text-gray-700 text-right leading-relaxed mb-6">
-                بازی برنامه‌ریزی پوکر سالاد میوه نیز یکی از ابزارهای آموزشی ارائه شده توسط PMPiran است که به درک بهتر مفاهیم تخمین و برنامه‌ریزی در مدیریت پروژه کمک می‌کند.
-            </p>
-            
-            <a href="https://pmpiran.com/" target="_blank" class="website-link">
-                بازدید از وبسایت PMPiran
-            </a>
-            
-            <!-- لینک‌های شبکه‌های اجتماعی -->
-            <div class="social-links">
-                <a href="https://www.instagram.com/pmpiran?igsh=MWFsazhjZWU0NjR6Zw==" target="_blank" class="social-link instagram">
-                    <i class="fab fa-instagram"></i>
-                </a>
-                <a href="https://t.me/PMPclub" target="_blank" class="social-link telegram">
-                    <i class="fab fa-telegram"></i>
-                </a>
-                <a href="https://www.linkedin.com/company/pmpiran/?viewAsMember=true" target="_blank" class="social-link linkedin">
-                    <i class="fab fa-linkedin"></i>
-                </a>
-            </div>
-
-            <!-- لینکدین مهدی معین -->
-            <div class="founder-linkedin">
-                <h3 class="text-xl font-bold mb-4 text-center">لینکدین مدیر عامل</h3>
-                <div class="flex justify-center">
-                    <a href="https://www.linkedin.com/in/mehdi-moein/" target="_blank" class="social-link linkedin">
-                        <i class="fab fa-linkedin"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="bg-green-50 p-6 rounded-xl text-right">
-            <h3 class="text-xl font-bold mb-4">خدمات اصلی PMPiran</h3>
-            <ul class="list-disc pr-6 text-gray-700 space-y-2">
-                <li>مشاوره حرفه‌ای و آموزش دانش روز مدیریت پروژه</li>
-                <li>مشاوره حرفه‌ای و آموزش دانش روز تحلیل کسب وکار</li>
-                <li>برگزاری رویداد در حوزه مدیریت پروژه، تحلیل کسب‌وکار و چابکی</li>
-            </ul>
-        </div>
-        
-        <div class="navigation-buttons mt-6">
-            <button id="backToEnterFromPmpiran" class="button-back">
-                بازگشت به صفحه اصلی
-            </button>
-        </div>
-    </div>
-
-    <div id="alertMessage" class="alert-message">
-        لطفا به همه میوه‌ها امتیاز بدهید.
-    </div>
-</div>
+    <section class="max-w-7xl mx-auto px-4 grid lg:grid-cols-3 gap-6 pb-14">
+      <div class="card rounded-[2rem] p-6">
+        <h2 class="text-2xl font-bold mb-4">پروفایل ورزشکار</h2>
+        <div class="grid grid-cols-2 gap-3 text-sm" id="profile"></div>
+      </div>
+      <div class="card rounded-[2rem] p-6">
+        <h2 class="text-2xl font-bold mb-4">گزارش‌ها</h2>
+        <p class="muted text-slate-300 mb-3">جلسات: ۱۸ | حجم هفتگی: ۱۲,۴۵۰kg | رکورد جدید: ۳</p>
+        <div class="space-y-3"><div>قدرت سینه<div class="progress"><div class="bar" style="width:72%"></div></div></div><div>تغییر وزن بدن<div class="progress"><div class="bar" style="width:58%"></div></div></div><div>عضلات تمرین داده شده<div class="progress"><div class="bar" style="width:84%"></div></div></div></div>
+      </div>
+      <div class="card rounded-[2rem] p-6">
+        <h2 class="text-2xl font-bold mb-4">امکانات هوشمند AI</h2>
+        <ul class="space-y-2 text-sm leading-7">
+          <li>🤖 پیشنهاد افزایش وزن بر اساس RPE و روند رکوردها</li><li>📉 تشخیص توقف پیشرفت و پیشنهاد دیلود</li><li>🔁 جایگزین حرکت برای آسیب زانو یا کمر</li><li>🛌 پیشنهاد زمان ریکاوری، خواب و آب</li><li>👨‍🏫 پنل مربی برای چند ورزشکار و ارسال برنامه</li>
+        </ul>
+      </div>
+    </section>
+  </main>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Global variables and elements
-        const tabButtons = document.querySelectorAll('.tab-button');
-        const tabContents = document.querySelectorAll('.tab-content');
-        const groupNameInput = document.getElementById('groupName');
-        const startButton = document.getElementById('startButton');
-        const nextToInfoButton = document.getElementById('nextToInfo');
-        const nextToVoteButton = document.getElementById('nextToVote');
-        const submitVotesButton = document.getElementById('submitVotes');
-        const saveFinalImageButton = document.getElementById('saveFinalImageButton');
-        const saveToStorageButton = document.getElementById('saveToStorageButton');
-        const displayGroupName = document.getElementById('displayGroupName');
-        const displayGroupName2 = document.getElementById('displayGroupName2');
-        const displayGroupName3 = document.getElementById('displayGroupName3');
-        const displayGroupName4 = document.getElementById('displayGroupName4');
-        const fruitGrid = document.getElementById('fruitGrid');
-        const fruitSelection = document.getElementById('fruitSelection');
-        const selectionCount = document.getElementById('selectionCount');
-        const resultsContainer = document.getElementById('resultsContainer');
-        const finalResultsContainer = document.getElementById('finalResultsContainer');
-        const totalPointsElement = document.getElementById('totalPoints');
-        const velocityInput = document.getElementById('velocityInput');
-        const alertMessage = document.getElementById('alertMessage');
-        const resultsSection = document.getElementById('resultsSection');
-        const reportsTableBody = document.getElementById('reportsTableBody');
-        const clearAllReports = document.getElementById('clearAllReports');
-        const downloadReports = document.getElementById('downloadReports');
-        
-        // Navigation buttons
-        const backToScenario = document.getElementById('backToScenario');
-        const backToInfo = document.getElementById('backToInfo');
-        const backToVote = document.getElementById('backToVote');
-        const backToEnterFromReports = document.getElementById('backToEnterFromReports');
-        const backToEnterFromPmpiran = document.getElementById('backToEnterFromPmpiran');
-        
-        let currentGroupName = '';
-        let userVotes = {};
-        let fruitsRendered = false;
-        let selectedFruits = [];
-
-        // Fruit data with emojis - 15 fruits for selection
-        const allFruits = [
-            { name: 'موز', emoji: '🍌' },
-            { name: 'سیب', emoji: '🍎' },
-            { name: 'بلوبری', emoji: '🫐' },
-            { name: 'آناناس', emoji: '🍍' },
-            { name: 'آووکادو', emoji: '🥑' },
-            { name: 'پرتقال', emoji: '🍊' },
-            { name: 'توت فرنگی', emoji: '🍓' },
-            { name: 'سیب سبز', emoji: '🍏' },
-            { name: 'کیوی', emoji: '🥝' },
-            { name: 'گیلاس', emoji: '🍒' },
-            { name: 'هندوانه', emoji: '🍉' },
-            { name: 'انگور', emoji: '🍇' },
-            { name: 'لیمو', emoji: '🍋' },
-            { name: 'خربزه', emoji: '🍈' },
-            { name: 'هلو', emoji: '🍑' }
-        ];
-        
-        // Allowed story points based on the user's request
-        const storyPoints = [1, 2, 3, 5, 8, 13, 20, 40, 100, 200];
-
-        // Tab switching logic
-        const switchTab = (tabId) => {
-            // غیرفعال کردن تب‌های مربوط به مراحل بعدی اگر کاربر هنوز به آن مرحله نرسیده
-            if (tabId === 'vote' && !fruitsRendered) {
-                return;
-            }
-            
-            tabButtons.forEach(button => {
-                button.classList.remove('active');
-            });
-            tabContents.forEach(content => {
-                content.classList.add('hidden');
-            });
-            const selectedTabButton = document.getElementById(`tab-${tabId}`);
-            if (selectedTabButton) {
-                selectedTabButton.classList.add('active');
-            }
-            const selectedTabContent = document.getElementById(`tab-content-${tabId}`);
-            if (selectedTabContent) {
-                selectedTabContent.classList.remove('hidden');
-            }
-
-            // اگر تب گزارش‌ها است، گزارش‌ها را بارگذاری کن
-            if (tabId === 'reports') {
-                loadReports();
-            }
-        };
-
-        // فعال کردن تب
-        const enableTab = (tabId) => {
-            const tabButton = document.getElementById(`tab-${tabId}`);
-            if (tabButton) {
-                tabButton.classList.remove('disabled');
-                tabButton.classList.remove('hidden');
-            }
-        };
-
-        // Show temporary alert message
-        function showAlertMessage() {
-            alertMessage.style.display = 'block';
-            setTimeout(() => {
-                alertMessage.style.display = 'none';
-            }, 3000);
-        }
-
-        // Render fruit selection options
-        function renderFruitSelection() {
-            fruitSelection.innerHTML = '';
-            allFruits.forEach(fruit => {
-                const fruitOption = document.createElement('div');
-                fruitOption.className = 'fruit-option';
-                fruitOption.dataset.fruit = fruit.name;
-                
-                fruitOption.innerHTML = `
-                    <span class="selection-emoji">${fruit.emoji}</span>
-                    <span class="text-sm">${fruit.name}</span>
-                `;
-                
-                fruitOption.addEventListener('click', function() {
-                    toggleFruitSelection(fruit);
-                });
-                
-                fruitSelection.appendChild(fruitOption);
-            });
-        }
-        
-        // Toggle fruit selection
-        function toggleFruitSelection(fruit) {
-            const index = selectedFruits.findIndex(f => f.name === fruit.name);
-            
-            if (index === -1) {
-                if (selectedFruits.length < 10) {
-                    selectedFruits.push(fruit);
-                    document.querySelector(`.fruit-option[data-fruit="${fruit.name}"]`).classList.add('selected');
-                }
-            } else {
-                selectedFruits.splice(index, 1);
-                document.querySelector(`.fruit-option[data-fruit="${fruit.name}"]`).classList.remove('selected');
-            }
-            
-            // Update selection count
-            selectionCount.textContent = `${selectedFruits.length} میوه انتخاب شده از ۱۰ میوه`;
-            
-            // Enable/disable next button
-            nextToInfoButton.disabled = selectedFruits.length !== 10;
-        }
-
-        // Event Listeners
-        startButton.addEventListener('click', function() {
-            const groupName = groupNameInput.value.trim();
-            if (!groupName) {
-                showAlertMessage();
-                return;
-            }
-
-            currentGroupName = groupName;
-            displayGroupName.textContent = `نام گروه: ${currentGroupName}`;
-            displayGroupName2.textContent = `نام گروه: ${currentGroupName}`;
-            displayGroupName3.textContent = `نام گروه: ${currentGroupName}`;
-            displayGroupName4.textContent = `نام گروه: ${currentGroupName}`;
-
-            // غیرفعال کردن تب ورود
-            document.getElementById('tab-enter').classList.add('disabled');
-            
-            // Render fruit selection
-            renderFruitSelection();
-            
-            switchTab('scenario');
-        });
-
-        nextToInfoButton.addEventListener('click', function() {
-            if (selectedFruits.length !== 10) {
-                return;
-            }
-            switchTab('info');
-        });
-
-        nextToVoteButton.addEventListener('click', function() {
-            switchTab('vote');
-            if (!fruitsRendered) {
-                renderFruits();
-                fruitsRendered = true;
-                enableTab('vote');
-            }
-        });
-
-        submitVotesButton.addEventListener('click', function() {
-            if (!checkAllVoted()) {
-                showAlertMessage();
-                return;
-            }
-            
-            // جمع‌آوری رأی‌ها
-            userVotes = {};
-            document.querySelectorAll('.story-points-select').forEach(select => {
-                const fruitName = select.dataset.fruit;
-                userVotes[fruitName] = parseInt(select.value);
-            });
-            
-            // نمایش نتایج اولیه
-            displayResults(userVotes);
-            resultsSection.classList.remove('hidden');
-            
-            // نمایش تب نتایج نهایی
-            document.getElementById('tab-results').classList.remove('hidden');
-            enableTab('results');
-            switchTab('results');
-            
-            // نمایش نتایج نهایی و محاسبه مجموع
-            displayFinalResults(userVotes);
-        });
-
-        saveFinalImageButton.addEventListener('click', function() {
-            const container = document.querySelector('.container');
-            html2canvas(container).then(canvas => {
-                const imageURL = canvas.toDataURL('image/png');
-                
-                const a = document.createElement('a');
-                a.href = imageURL;
-                a.download = 'planning-poker-final-results.png';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            });
-        });
-
-        // ذخیره نتایج در localStorage
-        saveToStorageButton.addEventListener('click', function() {
-            const velocity = velocityInput.value ? parseInt(velocityInput.value) : 0;
-            saveResultsToStorage(currentGroupName, userVotes, totalPoints, velocity);
-            alert('نتایج با موفقیت در گزارش‌ها ذخیره شد.');
-        });
-
-        // پاک کردن همه گزارش‌ها
-        clearAllReports.addEventListener('click', function() {
-            if (confirm('آیا از حذف همه گزارش‌ها اطمینان دارید؟')) {
-                localStorage.removeItem('pokerPlanningReports');
-                loadReports();
-                alert('همه گزارش‌ها حذف شدند.');
-            }
-        });
-
-        // دانلود گزارش‌ها
-        downloadReports.addEventListener('click', function() {
-            downloadReportsAsCSV();
-        });
-
-        // Navigation event listeners
-        backToScenario.addEventListener('click', function() {
-            switchTab('scenario');
-        });
-
-        backToInfo.addEventListener('click', function() {
-            switchTab('info');
-        });
-
-        backToVote.addEventListener('click', function() {
-            switchTab('vote');
-        });
-
-        backToEnterFromReports.addEventListener('click', function() {
-            switchTab('enter');
-        });
-
-        backToEnterFromPmpiran.addEventListener('click', function() {
-            switchTab('enter');
-        });
-
-        // Add event listeners to tab buttons
-        tabButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                if (this.classList.contains('disabled')) {
-                    return;
-                }
-                const tabId = this.id.replace('tab-', '');
-                switchTab(tabId);
-            });
-        });
-
-        function renderFruits() {
-            fruitGrid.innerHTML = '';
-            selectedFruits.forEach(fruit => {
-                const fruitItem = document.createElement('div');
-                fruitItem.className = 'fruit-item unvoted';
-
-                // Create the select element for story points
-                const selectElement = document.createElement('select');
-                selectElement.className = 'story-points-select';
-                selectElement.dataset.fruit = fruit.name;
-                
-                // Add an event listener to handle voting
-                selectElement.addEventListener('change', function() {
-                    // Update the visual status of the fruit item
-                    if (selectElement.value !== '') {
-                         fruitItem.classList.remove('unvoted');
-                    } else {
-                         fruitItem.classList.add('unvoted');
-                    }
-                });
-
-                // Add a default, disabled option
-                const defaultOption = document.createElement('option');
-                defaultOption.value = '';
-                defaultOption.textContent = 'SP';
-                defaultOption.disabled = true;
-                defaultOption.selected = true;
-                selectElement.appendChild(defaultOption);
-
-                // Add options for each story point
-                storyPoints.forEach(point => {
-                    const option = document.createElement('option');
-                    option.value = point;
-                    option.textContent = point;
-                    selectElement.appendChild(option);
-                });
-
-                fruitItem.innerHTML += `
-                    <span class="fruit-emoji">${fruit.emoji}</span>
-                    <span class="mt-2 text-sm font-bold">${fruit.name}</span>
-                `;
-                fruitItem.appendChild(selectElement);
-                fruitGrid.appendChild(fruitItem);
-            });
-        }
-        
-        function checkAllVoted() {
-            const allSelects = document.querySelectorAll('.story-points-select');
-            for (let select of allSelects) {
-                if (select.value === "") {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        function displayResults(votes) {
-            resultsContainer.innerHTML = '';
-            
-            selectedFruits.forEach(fruit => {
-                const fruitName = fruit.name;
-                const points = votes[fruitName] || 0;
-
-                const resultCard = document.createElement('div');
-                resultCard.className = 'result-card';
-
-                resultCard.innerHTML = `
-                    <span class="fruit-emoji text-5xl mb-2">${fruit.emoji}</span>
-                    <h4 class="font-bold text-xl mb-2">${fruitName}</h4>
-                    <span class="inline-block bg-gray-200 rounded-full px-4 py-2 text-2xl font-semibold text-gray-700">
-                        ${points}
-                    </span>
-                `;
-
-                resultsContainer.appendChild(resultCard);
-            });
-        }
-        
-        function displayFinalResults(votes) {
-            finalResultsContainer.innerHTML = '';
-            let totalPoints = 0;
-            
-            selectedFruits.forEach(fruit => {
-                const fruitName = fruit.name;
-                const points = votes[fruitName] || 0;
-                totalPoints += points;
-
-                const resultCard = document.createElement('div');
-                resultCard.className = 'result-card';
-
-                resultCard.innerHTML = `
-                    <span class="fruit-emoji text-5xl mb-2">${fruit.emoji}</span>
-                    <h4 class="font-bold text-xl mb-2">${fruitName}</h4>
-                    <span class="inline-block bg-green-100 rounded-full px-4 py-2 text-2xl font-semibold text-green-700">
-                        ${points}
-                    </span>
-                `;
-
-                finalResultsContainer.appendChild(resultCard);
-            });
-            
-            // نمایش مجموع امتیازات
-            totalPointsElement.textContent = totalPoints;
-            return totalPoints;
-        }
-
-        // ذخیره نتایج در localStorage
-        function saveResultsToStorage(groupName, votes, totalPoints, velocity) {
-            // دریافت گزارش‌های موجود
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
-            
-            // ایجاد گزارش جدید
-            const newReport = {
-                id: Date.now(),
-                timestamp: new Date().toLocaleString('fa-IR'),
-                groupName: groupName,
-                votes: votes,
-                totalPoints: totalPoints,
-                velocity: velocity
-            };
-            
-            // افزودن گزارش جدید به لیست
-            reports.push(newReport);
-            
-            // ذخیره در localStorage
-            localStorage.setItem('pokerPlanningReports', JSON.stringify(reports));
-            
-            // بارگذاری مجدد گزارش‌ها
-            loadReports();
-        }
-
-        // بارگذاری گزارش‌ها از localStorage
-        function loadReports() {
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
-            reportsTableBody.innerHTML = '';
-            
-            if (reports.length === 0) {
-                reportsTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-4 text-gray-500">هیچ گزارشی یافت نشد.</td>
-                    </tr>
-                `;
-                return;
-            }
-            
-            // نمایش گزارش‌ها به صورت معکوس (جدیدترین اول)
-            reports.reverse().forEach(report => {
-                const row = document.createElement('tr');
-                
-                row.innerHTML = `
-                    <td>${report.timestamp}</td>
-                    <td>${report.groupName}</td>
-                    <td>${report.totalPoints}</td>
-                    <td>
-                        <button class="view-details-btn text-blue-500 hover:text-blue-700" data-id="${report.id}">
-                            مشاهده جزئیات
-                        </button>
-                    </td>
-                    <td>
-                        <button class="delete-report-btn text-red-500 hover:text-red-700" data-id="${report.id}">
-                            حذف
-                        </button>
-                    </td>
-                `;
-                
-                reportsTableBody.appendChild(row);
-            });
-            
-            // افزودن event listener برای دکمه‌ها
-            document.querySelectorAll('.view-details-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const reportId = parseInt(this.dataset.id);
-                    viewReportDetails(reportId);
-                });
-            });
-            
-            document.querySelectorAll('.delete-report-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const reportId = parseInt(this.dataset.id);
-                    deleteReport(reportId);
-                });
-            });
-        }
-
-        // مشاهده جزئیات گزارش
-        function viewReportDetails(reportId) {
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
-            const report = reports.find(r => r.id === reportId);
-            
-            if (!report) return;
-            
-            let detailsHtml = `
-                <h3 class="text-xl font-bold mb-4">جزئیات گزارش: ${report.groupName}</h3>
-                <p><strong>تاریخ:</strong> ${report.timestamp}</p>
-                <p><strong>امتیاز کل:</strong> ${report.totalPoints}</p>
-                <p><strong>تعداد سالاد (ولاسیتی):</strong> ${report.velocity || 'ثبت نشده'}</p>
-                <div class="mt-4">
-                    <h4 class="font-bold mb-2">امتیازهای میوه‌ها:</h4>
-                    <ul>
-            `;
-            
-            for (const [fruit, points] of Object.entries(report.votes)) {
-                detailsHtml += `<li>${fruit}: ${points} امتیاز</li>`;
-            }
-            
-            detailsHtml += `
-                    </ul>
-                </div>
-            `;
-            
-            alert(detailsHtml);
-        }
-
-        // حذف گزارش
-        function deleteReport(reportId) {
-            if (!confirm('آیا از حذف این گزارش اطمینان دارید؟')) return;
-            
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
-            const filteredReports = reports.filter(r => r.id !== reportId);
-            
-            localStorage.setItem('pokerPlanningReports', JSON.stringify(filteredReports));
-            loadReports();
-            
-            alert('گزارش با موفقیت حذف شد.');
-        }
-
-        // دانلود گزارش‌ها به صورت CSV
-        function downloadReportsAsCSV() {
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
-            
-            if (reports.length === 0) {
-                alert('هیچ گزارشی برای دانلود وجود ندارد.');
-                return;
-            }
-            
-            let csvContent = "تاریخ,نام گروه,امتیاز کل,تعداد سالاد\n";
-            
-            reports.forEach(report => {
-                csvContent += `"${report.timestamp}","${report.groupName}",${report.totalPoints},${report.velocity || ''}\n`;
-            });
-            
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            const date = new Date().toLocaleDateString('fa-IR');
-            
-            link.setAttribute("href", url);
-            link.setAttribute("download", `poker_reports_${date}.csv`);
-            link.style.visibility = 'hidden';
-            
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-
-        // فعال کردن تب گزارش‌ها
-        enableTab('reports');
-    });
+const exercises = {
+  'سینه': [{fa:'پرس سینه هالتر', en:'Barbell Bench Press', type:'هالتر', level:'متوسط', main:'سینه', assist:'پشت بازو، سرشانه جلو', tips:'کتف‌ها را جمع کنید و مسیر میله کنترل‌شده باشد.', mistakes:'ضربه زدن به سینه، قفل کامل آرنج', safety:'بدون گرم‌کردن سراغ وزنه سنگین نروید.'},{fa:'قفسه دمبل', en:'Dumbbell Fly', type:'دمبل', level:'مبتدی', main:'سینه', assist:'سرشانه', tips:'آرنج کمی خم و کشش کنترل‌شده باشد.', mistakes:'پایین بردن بیش از حد دست‌ها', safety:'برای درد شانه دامنه را کم کنید.'}],
+  'زیربغل': [{fa:'لت سیم‌کش', en:'Lat Pulldown', type:'سیم‌کش', level:'مبتدی', main:'زیربغل', assist:'جلو بازو، ساعد', tips:'میله را به بالای سینه بکشید.', mistakes:'تاب دادن بدن', safety:'گردن را جلو ندهید.'}],
+  'سرشانه': [{fa:'پرس سرشانه دمبل', en:'Dumbbell Shoulder Press', type:'دمبل', level:'متوسط', main:'سرشانه', assist:'پشت بازو', tips:'ستون فقرات خنثی بماند.', mistakes:'قوس زیاد کمر', safety:'در درد شانه با دامنه کوتاه اجرا شود.'}],
+  'جلو بازو': [{fa:'جلو بازو هالتر', en:'Barbell Curl', type:'هالتر', level:'مبتدی', main:'جلو بازو', assist:'ساعد', tips:'آرنج ثابت کنار بدن.', mistakes:'تاب دادن کمر', safety:'مچ را نشکنید.'}],
+  'پشت بازو': [{fa:'پشت بازو سیم‌کش', en:'Cable Pushdown', type:'سیم‌کش', level:'مبتدی', main:'پشت بازو', assist:'ساعد', tips:'آرنج ثابت بماند.', mistakes:'حرکت دادن شانه', safety:'وزنه قابل کنترل انتخاب کنید.'}],
+  'شکم': [{fa:'کرانچ', en:'Crunch', type:'وزن بدن', level:'مبتدی', main:'شکم', assist:'خم‌کننده ران', tips:'با انقباض شکم بالا بیایید.', mistakes:'کشیدن گردن', safety:'گردن را خنثی نگه دارید.'}],
+  'چهارسر ران': [{fa:'اسکوات', en:'Squat', type:'هالتر', level:'حرفه‌ای', main:'چهارسر ران', assist:'باسن، همسترینگ', tips:'زانو هم‌راستا با پنجه.', mistakes:'گرد شدن کمر', safety:'برای آسیب زانو عمق را مدیریت کنید.'}],
+  'همسترینگ': [{fa:'ددلیفت رومانیایی', en:'Romanian Deadlift', type:'هالتر', level:'متوسط', main:'همسترینگ', assist:'باسن، فیله کمر', tips:'لولا از لگن و کمر صاف.', mistakes:'خم کردن زیاد زانو', safety:'برای درد کمر سبک اجرا شود.'}],
+  'ساق پا': [{fa:'ساق ایستاده', en:'Standing Calf Raise', type:'دستگاه', level:'مبتدی', main:'ساق پا', assist:'—', tips:'مکث بالا و کشش پایین.', mistakes:'تکرار نیمه', safety:'تعادل را حفظ کنید.'}]
+};
+['ساعد','پهلو','کول','باسن','فیله کمر'].forEach(m=>exercises[m]=[{fa:`حرکت تخصصی ${m}`, en:`${m} Focus Move`, type:'دستگاه/وزن بدن', level:'مبتدی تا متوسط', main:m, assist:'عضلات مرکزی', tips:'حرکت آهسته و کنترل‌شده باشد.', mistakes:'سرعت زیاد و دامنه ناقص', safety:'در صورت درد، تمرین را متوقف کنید.'}]);
+const selectedMuscle = document.getElementById('selectedMuscle'), list = document.getElementById('exerciseList');
+function renderExercises(m='سینه'){ selectedMuscle.textContent=m; document.querySelectorAll('.muscle').forEach(x=>x.classList.toggle('active', x.dataset.muscle===m)); list.innerHTML=(exercises[m]||[]).map(e=>`<article class="rounded-2xl bg-white/10 p-4 border border-white/10"><div class="flex justify-between gap-3"><h3 class="font-bold text-lg">${e.fa}</h3><span class="chip rounded-full px-3 py-1 text-xs">${e.level}</span></div><p class="text-cyan-200 text-sm">${e.en} • ${e.type}</p><p class="mt-2 text-sm">عضله اصلی: ${e.main} | کمکی: ${e.assist}</p><details class="mt-2 text-sm"><summary class="cursor-pointer">نکات، خطاها و هشدارها</summary><p>✅ ${e.tips}</p><p>❌ ${e.mistakes}</p><p>⚠️ ${e.safety}</p><div class="mt-2 rounded-xl bg-slate-950/30 p-3">🎬 جایگاه تصویر/ویدئوی آموزشی باکیفیت برای پایگاه داده ۵۰۰+ حرکت</div></details></article>`).join(''); }
+document.querySelectorAll('.muscle').forEach(el=>el.addEventListener('click',()=>renderExercises(el.dataset.muscle)));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  const view = btn.dataset.view;
+  if (btn.disabled || (view !== 'front' && view !== 'back')) return;
+  document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active', tab === btn));
+  document.querySelectorAll('.front-part').forEach(part=>part.classList.toggle('hidden', view !== 'front'));
+  document.querySelectorAll('.back-part').forEach(part=>part.classList.toggle('hidden', view !== 'back'));
+}));
+document.getElementById('themeToggle').onclick=()=>document.body.classList.toggle('light');
+document.getElementById('saveWorkout').onclick=()=>alert('تمرین در حافظه محلی نمونه ثبت شد.');
+document.getElementById('plans').innerHTML=[['روز اول','سینه، جلو بازو'],['روز دوم','زیربغل، پشت بازو'],['روز سوم','پا، شکم']].map(p=>`<div class="rounded-2xl bg-white/10 p-4"><b>${p[0]}</b><p class="text-cyan-200 mt-2">${p[1]}</p><button class="mt-4 rounded-xl bg-white/10 px-3 py-2 text-sm">ویرایش برنامه</button></div>`).join('');
+document.getElementById('filters').innerHTML=['عضله','دستگاه','دمبل','هالتر','سیم‌کش','وزن بدن','سطح سختی','آسیب زانو','آسیب کمر'].map(f=>`<button class="chip rounded-full px-3 py-2 text-sm">${f}</button>`).join('');
+document.getElementById('profile').innerHTML=['قد: ۱۸۰','وزن: ۸۲','سن: ۳۰','چربی: ۱۵٪','دور بازو: ۳۸','دور سینه: ۱۰۵','دور کمر: ۸۴','هدف: عضله‌سازی'].map(i=>`<div class="rounded-xl bg-white/10 p-3">${i}</div>`).join('');
+new Chart(document.getElementById('progressChart'), {type:'line', data:{labels:['هفته۱','هفته۲','هفته۳','هفته۴','هفته۵'], datasets:[{label:'پرس سینه', data:[55,60,62.5,65,70], borderColor:'#22d3ee', backgroundColor:'rgba(34,211,238,.15)', tension:.4, fill:true}]}, options:{plugins:{legend:{labels:{color:'#e5edf7'}}}, scales:{x:{ticks:{color:'#94a3b8'}}, y:{ticks:{color:'#94a3b8'}}}}});
+renderExercises();
 </script>
-
 </body>
 </html>
