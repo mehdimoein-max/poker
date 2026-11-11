@@ -14,6 +14,7 @@
     .chip { border: 1px solid rgba(45, 212, 191, .3); background: rgba(20, 184, 166, .1); color: #99f6e4; }
     .muscle { cursor: pointer; transition: .2s ease; fill: #1f2a44; stroke: #38bdf8; stroke-width: 1.5; }
     .muscle:hover, .muscle.active { fill: #14b8a6; filter: drop-shadow(0 0 12px rgba(45,212,191,.75)); transform: translateY(-1px); }
+    .tab:disabled { opacity: .5; cursor: not-allowed; }
     .tab.active { color: #0f172a; background: #67e8f9; }
     .card { background: linear-gradient(145deg, rgba(30,41,59,.94), rgba(15,23,42,.94)); border: 1px solid rgba(148,163,184,.16); }
     .light body, body.light { background: #f4f7fb; color: #0f172a; }
@@ -44,7 +45,7 @@
         <div class="flex flex-wrap gap-2 mb-6">
           <button class="tab active rounded-full px-4 py-2" data-view="front">نمای جلو</button>
           <button class="tab rounded-full px-4 py-2 bg-white/10" data-view="back">نمای پشت</button>
-          <button class="tab rounded-full px-4 py-2 bg-white/10" data-view="side">نمای جانبی</button>
+          <button class="tab rounded-full px-4 py-2 bg-white/10" data-view="side" disabled>نمای جانبی (فعلاً در دسترس نیست)</button>
         </div>
         <div class="grid md:grid-cols-[330px_1fr] gap-6 items-center">
           <svg id="bodyMap" viewBox="0 0 220 440" class="w-full max-w-[330px] mx-auto" role="img" aria-label="نقشه تعاملی عضلات بدن">
@@ -145,7 +146,13 @@ const exercises = {
 const selectedMuscle = document.getElementById('selectedMuscle'), list = document.getElementById('exerciseList');
 function renderExercises(m='سینه'){ selectedMuscle.textContent=m; document.querySelectorAll('.muscle').forEach(x=>x.classList.toggle('active', x.dataset.muscle===m)); list.innerHTML=(exercises[m]||[]).map(e=>`<article class="rounded-2xl bg-white/10 p-4 border border-white/10"><div class="flex justify-between gap-3"><h3 class="font-bold text-lg">${e.fa}</h3><span class="chip rounded-full px-3 py-1 text-xs">${e.level}</span></div><p class="text-cyan-200 text-sm">${e.en} • ${e.type}</p><p class="mt-2 text-sm">عضله اصلی: ${e.main} | کمکی: ${e.assist}</p><details class="mt-2 text-sm"><summary class="cursor-pointer">نکات، خطاها و هشدارها</summary><p>✅ ${e.tips}</p><p>❌ ${e.mistakes}</p><p>⚠️ ${e.safety}</p><div class="mt-2 rounded-xl bg-slate-950/30 p-3">🎬 جایگاه تصویر/ویدئوی آموزشی باکیفیت برای پایگاه داده ۵۰۰+ حرکت</div></details></article>`).join(''); }
 document.querySelectorAll('.muscle').forEach(el=>el.addEventListener('click',()=>renderExercises(el.dataset.muscle)));
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');const v=btn.dataset.view;document.querySelectorAll('.front-part').forEach(e=>e.classList.toggle('hidden', v==='back'));document.querySelectorAll('.back-part').forEach(e=>e.classList.toggle('hidden', v!=='back'));}));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  const view = btn.dataset.view;
+  if (btn.disabled || (view !== 'front' && view !== 'back')) return;
+  document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active', tab === btn));
+  document.querySelectorAll('.front-part').forEach(part=>part.classList.toggle('hidden', view !== 'front'));
+  document.querySelectorAll('.back-part').forEach(part=>part.classList.toggle('hidden', view !== 'back'));
+}));
 document.getElementById('themeToggle').onclick=()=>document.body.classList.toggle('light');
 document.getElementById('saveWorkout').onclick=()=>alert('تمرین در حافظه محلی نمونه ثبت شد.');
 document.getElementById('plans').innerHTML=[['روز اول','سینه، جلو بازو'],['روز دوم','زیربغل، پشت بازو'],['روز سوم','پا، شکم']].map(p=>`<div class="rounded-2xl bg-white/10 p-4"><b>${p[0]}</b><p class="text-cyan-200 mt-2">${p[1]}</p><button class="mt-4 rounded-xl bg-white/10 px-3 py-2 text-sm">ویرایش برنامه</button></div>`).join('');
