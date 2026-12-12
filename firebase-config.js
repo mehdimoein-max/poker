@@ -1,2 +1,9 @@
-// Replace with the Web App configuration from Firebase Console.
-export const firebaseConfig = { apiKey: '', authDomain: '', databaseURL: '', projectId: '', appId: '' };
+export const firebaseConfig = {
+  apiKey: "AIzaSyAHIv2NfGZryDhss0AY0Cr4fHX-OaOZw_I",
+  authDomain: "pmpiran-learning-games.firebaseapp.com",
+  projectId: "pmpiran-learning-games",
+  storageBucket: "pmpiran-learning-games.firebasestorage.app",
+  messagingSenderId: "897936140280",
+  appId: "1:897936140280:web:01432ff98457331248580d",
+  databaseURL: ""
+};
