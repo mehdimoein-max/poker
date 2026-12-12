@@ -1,10 +1,11 @@
-# PMPiran Planning Poker Online
+# PMPiran Planning Poker
 
-1. Create a Firebase project on the Spark plan at https://console.firebase.google.com/ (Analytics optional).
-2. Register a Web app. Copy its firebaseConfig values to firebase-config.js. Include the exact databaseURL from Realtime Database.
-3. Authentication > Sign-in method > Anonymous > Enable.
-4. Realtime Database > Create database > Locked mode. In Rules paste database.rules.json and Publish. Do not enable public read/write.
-5. Enable GitHub Pages from main / root if needed. Visit online.html. The original index.html is unchanged.
-6. Create a room, copy the invitation link, open it in a different browser/profile, join with another name, submit votes, reveal, retry, agree, export. Verify that before reveal another user's vote is denied by rules. Test access from Iran.
+Two game versions: index.html (original offline V1) and online-v2.html (current Firebase online V2, formerly V5).
 
-Firebase web config is public client configuration, not an admin credential. Never commit service account keys. Anonymous sessions are browser-session based; closing the host tab can lose host access. Room links act as invitations; don't publish them. This MVP has no central teacher dashboard, automatic cleanup, QR generator, or sprint simulation. Rules and live integration must be tested in a real Firebase project before classroom use. No billing upgrade is required for basic use within free quotas.
+1. Firebase Spark project: https://console.firebase.google.com/project/pmpiran-learning-games/overview
+2. Web app config is in firebase-config.js; Anonymous Authentication must be enabled.
+3. Realtime Database: paste database.rules.json into Rules and Publish. The latest rules allow an optional group name.
+4. GitHub Pages main/root: https://mehdimoein-max.github.io/poker/online-v2.html
+5. Test create/join, reveal, consensus, PNG, comparison, cleanup. PNG includes team name, reference, consensus per fruit and total, not individual votes. Detailed votes remain in JSON/Firebase.
+
+Existing database namespaces are intentionally retained, including activeRoomsV5, votingRecordsV5 and teamComparisonsV5, so existing results remain compatible. Older HTML entrypoints are retired. Do not delete Firebase data or publish admin credentials. Live tests required after rules updates.
