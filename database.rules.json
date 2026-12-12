@@ -237,6 +237,151 @@
           }
         }
       }
+    },
+    "activeRoomsV5": {
+      "$room": {
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && $room.matches(/^[A-F0-9]{12}$/) && newData.exists() && ((!data.exists() && newData.child('owner').val() === auth.uid && newData.child('index').val() === 0 && newData.child('round').val() === 1 && newData.child('revealed').val() === false && newData.child('phase').val() === 'lobby') || (data.exists() && data.child('owner').val() === auth.uid && newData.child('owner').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['owner','index','round','revealed','phase','createdAt']) && (newData.child('phase').val() === 'lobby' || (newData.child('fruits').hasChildren(['0','1']) && newData.child('results').child('0').val() === 1))",
+          "owner": {
+            ".validate": "newData.isString()"
+          },
+          "index": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+          },
+          "round": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000"
+          },
+          "revealed": {
+            ".validate": "newData.isBoolean()"
+          },
+          "results": {
+            "$index": {
+              ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 5 || newData.val() === 8 || newData.val() === 13 || newData.val() === 20 || newData.val() === 40 || newData.val() === 100)"
+            }
+          },
+          "$other": {
+            ".validate": false
+          },
+          "phase": {
+            ".validate": "newData.val() === 'lobby' || newData.val() === 'playing' || newData.val() === 'done'"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+          },
+          "fruits": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-9]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 14 && newData.val() % 1 === 0"
+            }
+          },
+          "revealedRounds": {
+            "$round": {
+              ".validate": "$round.matches(/^[1-9][0-9]{0,3}$/) && newData.val() === true && ($round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' || data.val() === true)"
+            }
+          }
+        },
+        "members": {
+          ".read": "auth != null && data.child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('meta').exists() && newData.exists()",
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          }
+        },
+        "ready": {
+          "$round": {
+            ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists()",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('votingRecordsV5').child($room).child('rounds').child($round).child('votes').child($uid).exists() && newData.val() === true && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === false && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + ''",
+              ".validate": "newData.val() === true"
+            }
+          }
+        },
+        ".write": "auth != null && data.child('meta').child('owner').val() === auth.uid && data.child('meta').child('phase').val() === 'done' && !newData.exists()"
+      }
+    },
+    "votingRecordsV5": {
+      "$room": {
+        "rounds": {
+          "$round": {
+            "votes": {
+              ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('revealedRounds').child($round).val() === true",
+              "$uid": {
+                ".read": "auth != null && auth.uid === $uid",
+                ".write": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === false && newData.exists()",
+                ".validate": "newData.hasChildren(['points','fruitId','referenceId','player','timestamp'])",
+                "points": {
+                  ".validate": "(newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 5 || newData.val() === 8 || newData.val() === 13 || newData.val() === 20 || newData.val() === 40 || newData.val() === 100)"
+                },
+                "fruitId": {
+                  ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child(root.child('activeRoomsV5').child($room).child('meta').child('index').val() + '').val()"
+                },
+                "referenceId": {
+                  ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child('0').val()"
+                },
+                "player": {
+                  ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('members').child(auth.uid).val()"
+                },
+                "timestamp": {
+                  ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        },
+        "consensus": {
+          "$index": {
+            ".write": "auth != null && root.child('activeRoomsV5').child($room).child('meta').child('owner').val() === auth.uid && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === true && $index === root.child('activeRoomsV5').child($room).child('meta').child('index').val() + '' && !data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['points','fruitId','referenceId','round','timestamp'])",
+            "points": {
+              ".validate": "(newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 5 || newData.val() === 8 || newData.val() === 13 || newData.val() === 20 || newData.val() === 40 || newData.val() === 100)"
+            },
+            "fruitId": {
+              ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child(root.child('activeRoomsV5').child($room).child('meta').child('index').val() + '').val()"
+            },
+            "referenceId": {
+              ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child('0').val()"
+            },
+            "round": {
+              ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('round').val()"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists()"
+        }
+      }
+    },
+    "teamComparisonsV5": {
+      ".read": "auth != null && query.orderByChild === 'timestamp' && query.limitToLast <= 50",
+      ".indexOn": [
+        "timestamp"
+      ],
+      "$room": {
+        ".write": "auth != null && root.child('activeRoomsV5').child($room).child('meta').child('owner').val() === auth.uid && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'done' && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['referenceId','estimates','timestamp'])",
+        "referenceId": {
+          ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child('0').val()"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+        },
+        "estimates": {
+          "$fruit": {
+            ".validate": "$fruit.matches(/^([0-9]|1[0-4])$/) && (newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 5 || newData.val() === 8 || newData.val() === 13 || newData.val() === 20 || newData.val() === 40 || newData.val() === 100)"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
