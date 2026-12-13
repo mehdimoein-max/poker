@@ -282,6 +282,20 @@
           },
           "groupName": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && (!data.exists() || newData.val() === data.val())"
+          },
+          "gameMode": {
+            ".validate": "newData.val() === 'quick' || newData.val() === 'standard' || newData.val() === 'advanced' || newData.val() === 'team'"
+          },
+          "tasks": {
+            "$i": {
+              ".validate": "$i.matches(/^[0-9]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+            }
+          },
+          "event": {
+            ".validate": "newData.isString() && newData.val().length <= 250"
+          },
+          "po": {
+            ".validate": "newData.isString() && root.child('activeRoomsV5').child($room).child('members').child(newData.val()).exists()"
           }
         },
         "members": {
@@ -295,12 +309,60 @@
           "$round": {
             ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists()",
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && root.child('votingRecordsV5').child($room).child('rounds').child($round).child('votes').child($uid).exists() && newData.val() === true && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === false && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + ''",
+              ".write": "auth != null && auth.uid === $uid && (root.child('votingRecordsV5').child($room).child('rounds').child($round).child('votes').child($uid).exists() || root.child('activeRoomsV5').child($room).child('privateRounds').child($round).child('votes').child($uid).exists()) && newData.val() === true && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === false && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + ''",
               ".validate": "newData.val() === true"
             }
           }
         },
-        ".write": "auth != null && data.child('meta').child('owner').val() === auth.uid && data.child('meta').child('phase').val() === 'done' && !newData.exists()"
+        ".write": "auth != null && data.child('meta').child('owner').val() === auth.uid && data.child('meta').child('phase').val() === 'done' && !newData.exists()",
+        "privateRounds": {
+          "$round": {
+            "votes": {
+              ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('revealedRounds').child($round).val() === true",
+              "$uid": {
+                ".read": "auth != null && auth.uid === $uid",
+                ".write": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === false && newData.exists() && root.child('activeRoomsV5').child($room).child('meta').child('gameMode').val() === 'team'",
+                ".validate": "newData.hasChildren(['points','fruitId','referenceId','player','timestamp'])",
+                "points": {
+                  ".validate": "(newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 5 || newData.val() === 8 || newData.val() === 13 || newData.val() === 20 || newData.val() === 40 || newData.val() === 100) || newData.val() === '?' || newData.val() === 'break' || newData.val() === 'infinity'"
+                },
+                "fruitId": {
+                  ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child(root.child('activeRoomsV5').child($room).child('meta').child('index').val() + '').val()"
+                },
+                "referenceId": {
+                  ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child('0').val()"
+                },
+                "player": {
+                  ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('members').child(auth.uid).val()"
+                },
+                "timestamp": {
+                  ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        },
+        "questions": {
+          "$round": {
+            ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('revealedRounds').child($round).val() === true",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === true && newData.exists() && (root.child('votingRecordsV5').child($room).child('rounds').child($round).child('votes').child($uid).child('points').val() === '?' || root.child('activeRoomsV5').child($room).child('privateRounds').child($round).child('votes').child($uid).child('points').val() === '?')",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+            }
+          }
+        },
+        "answers": {
+          "$round": {
+            ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('revealedRounds').child($round).val() === true",
+            "$uid": {
+              ".write": "auth != null && (root.child('activeRoomsV5').child($room).child('meta').child('owner').val() === auth.uid || root.child('activeRoomsV5').child($room).child('meta').child('po').val() === auth.uid) && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === true && root.child('activeRoomsV5').child($room).child('questions').child($round).child($uid).exists() && newData.exists()",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+            }
+          }
+        }
       }
     },
     "votingRecordsV5": {
@@ -311,10 +373,10 @@
               ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('revealedRounds').child($round).val() === true",
               "$uid": {
                 ".read": "auth != null && auth.uid === $uid",
-                ".write": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === false && newData.exists()",
+                ".write": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === false && newData.exists() && root.child('activeRoomsV5').child($room).child('meta').child('gameMode').val() !== 'team'",
                 ".validate": "newData.hasChildren(['points','fruitId','referenceId','player','timestamp'])",
                 "points": {
-                  ".validate": "(newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 5 || newData.val() === 8 || newData.val() === 13 || newData.val() === 20 || newData.val() === 40 || newData.val() === 100)"
+                  ".validate": "(newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 5 || newData.val() === 8 || newData.val() === 13 || newData.val() === 20 || newData.val() === 40 || newData.val() === 100) || newData.val() === '?' || newData.val() === 'break' || newData.val() === 'infinity'"
                 },
                 "fruitId": {
                   ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child(root.child('activeRoomsV5').child($room).child('meta').child('index').val() + '').val()"
@@ -337,7 +399,7 @@
         },
         "consensus": {
           "$index": {
-            ".write": "auth != null && root.child('activeRoomsV5').child($room).child('meta').child('owner').val() === auth.uid && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === true && $index === root.child('activeRoomsV5').child($room).child('meta').child('index').val() + '' && !data.exists() && newData.exists()",
+            ".write": "auth != null && root.child('activeRoomsV5').child($room).child('meta').child('owner').val() === auth.uid && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'playing' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === true && $index === root.child('activeRoomsV5').child($room).child('meta').child('index').val() + '' && !data.exists() && newData.exists() && root.child('activeRoomsV5').child($room).child('meta').child('gameMode').val() !== 'team'",
             ".validate": "newData.hasChildren(['points','fruitId','referenceId','round','timestamp'])",
             "points": {
               ".validate": "(newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 5 || newData.val() === 8 || newData.val() === 13 || newData.val() === 20 || newData.val() === 40 || newData.val() === 100)"
@@ -368,7 +430,7 @@
         "timestamp"
       ],
       "$room": {
-        ".write": "auth != null && root.child('activeRoomsV5').child($room).child('meta').child('owner').val() === auth.uid && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'done' && !data.exists() && newData.exists()",
+        ".write": "auth != null && root.child('activeRoomsV5').child($room).child('meta').child('owner').val() === auth.uid && root.child('activeRoomsV5').child($room).child('meta').child('phase').val() === 'done' && !data.exists() && newData.exists() && root.child('activeRoomsV5').child($room).child('meta').child('gameMode').val() !== 'team'",
         ".validate": "newData.hasChildren(['referenceId','estimates','timestamp'])",
         "referenceId": {
           ".validate": "newData.val() === root.child('activeRoomsV5').child($room).child('meta').child('fruits').child('0').val()"
