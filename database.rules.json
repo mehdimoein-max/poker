@@ -296,6 +296,12 @@
           },
           "po": {
             ".validate": "newData.isString() && root.child('activeRoomsV5').child($room).child('members').child(newData.val()).exists()"
+          },
+          "timerSeconds": {
+            ".validate": "newData.val() === 0 || newData.val() === 30 || newData.val() === 60 || newData.val() === 120"
+          },
+          "deadline": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 125000"
           }
         },
         "members": {
@@ -349,8 +355,9 @@
           "$round": {
             ".read": "auth != null && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && root.child('activeRoomsV5').child($room).child('meta').child('revealedRounds').child($round).val() === true",
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' && root.child('activeRoomsV5').child($room).child('meta').child('revealed').val() === true && newData.exists() && (root.child('votingRecordsV5').child($room).child('rounds').child($round).child('votes').child($uid).child('points').val() === '?' || root.child('activeRoomsV5').child($room).child('privateRounds').child($round).child('votes').child($uid).child('points').val() === '?')",
-              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+              ".write": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists() && $round === root.child('activeRoomsV5').child($room).child('meta').child('round').val() + '' && newData.exists() && (root.child('votingRecordsV5').child($room).child('rounds').child($round).child('votes').child($uid).child('points').val() === '?' || root.child('activeRoomsV5').child($room).child('privateRounds').child($round).child('votes').child($uid).child('points').val() === '?')",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500",
+              ".read": "auth != null && auth.uid === $uid && root.child('activeRoomsV5').child($room).child('members').child(auth.uid).exists()"
             }
           }
         },
