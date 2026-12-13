@@ -243,7 +243,7 @@
         "meta": {
           ".read": "auth != null",
           ".write": "auth != null && $room.matches(/^[A-F0-9]{12}$/) && newData.exists() && ((!data.exists() && newData.child('owner').val() === auth.uid && newData.child('index').val() === 0 && newData.child('round').val() === 1 && newData.child('revealed').val() === false && newData.child('phase').val() === 'lobby') || (data.exists() && data.child('owner').val() === auth.uid && newData.child('owner').val() === auth.uid))",
-          ".validate": "newData.hasChildren(['owner','index','round','revealed','phase','createdAt']) && (newData.child('phase').val() === 'lobby' || (newData.child('fruits').hasChildren(['0','1']) && newData.child('results').child('0').val() === 1)) && (!newData.child('revealed').val() || data.child('revealed').val() === true || !root.child('activeRoomsV5').child($room).child('questions').child(data.child('round').val() + '').exists())",
+          ".validate": "newData.hasChildren(['owner','index','round','revealed','phase','createdAt']) && (newData.child('phase').val() === 'lobby' || (newData.child('fruits').hasChildren(['0','1']) && newData.child('results').child('0').val() === 1)) && (newData.child('revealed').val() === false || data.child('revealed').val() === true || !root.child('activeRoomsV5').child($room).child('questions').child(data.child('round').val() + '').exists())",
           "owner": {
             ".validate": "newData.isString()"
           },
