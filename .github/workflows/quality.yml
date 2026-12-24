@@ -17,7 +17,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 tests/check_project.py
-      - run: node --test tests/local-regression.cjs
+      - run: python3 tests/check_i18n.py
+      - run: node --test tests/*-regression.cjs
   browser:
     runs-on: ubuntu-latest
     steps:

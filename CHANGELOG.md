@@ -1,5 +1,15 @@
 # Changelog
 
+[فارسی](CHANGELOG.fa.md)
+
+## Unreleased — P0 bilingual baseline
+
+- Unified entry choices with existing local and online URLs retained.
+- Added per-browser FA/EN language switching, RTL/LTR and localized static and dynamic interface text; user-entered strings and room data remain unchanged.
+- Added catalog coverage and language-state regressions, bilingual documentation and an explicit P0–P2 roadmap.
+- Clarified privacy and connection readiness. Staging authorization, real multi-device acceptance and browser review remain required.
+
+
 ## Unreleased — professional baseline
 
 - Added bilingual repository documentation and clear access to the multiplayer and local versions.

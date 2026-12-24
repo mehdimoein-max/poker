@@ -1,5 +1,7 @@
 # Firebase setup — PMPiran Planning Poker
 
+[فارسی](FIREBASE-SETUP.fa.md)
+
 The public site keeps two stable entry points: `index.html` (local V1) and `online-v2.html` (multiplayer V2, formerly V5). The online production URL is https://mehdimoein-max.github.io/poker/online-v2.html.
 
 ## Development and staging first

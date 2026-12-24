@@ -1,51 +1,59 @@
 <div align="center">
 
 # Planning Poker · PMPiran
-### تخمین گروهی چابک و تمرین تعاملی سالاد میوه
+**A bilingual interactive learning game for collaborative agile estimation**
 
-[نسخه آنلاین / Online game](https://mehdimoein-max.github.io/poker/online-v2.html) · [تمرین محلی / Local exercise](https://mehdimoein-max.github.io/poker/) · [راهنمای آزمون / QA](docs/QA.md)
+[فارسی](README.fa.md) · [Start](https://mehdimoein-max.github.io/poker/) · [Online team session](https://mehdimoein-max.github.io/poker/online-v2.html)
 
 </div>
 
-## درباره پروژه
+## Choose your way to play
 
-این بازی برای مدیران پروژه، تیم‌های چابک و تسهیل‌گران طراحی شده است تا مفهوم **تخمین نسبی، اختلاف نظر و رسیدن به درک مشترک** را تجربه کنند. عدد استوری پوینت برابر ساعت نیست؛ تمرین از یک آیتم مرجع با اندازه ۱ شروع می‌شود.
+**Review branch:** The unified bilingual version is proposed here. Public links below preserve the existing production entry points, but those links show the currently deployed version until a release is approved.
 
-| حالت | کاربرد |
+| Entry | Purpose |
 | --- | --- |
-| Quick | تمرین کوتاه ۲ تا ۴ میوه |
-| Standard | تخمین گروهی، دورهای رأی‌گیری و تحلیل همگرایی |
-| Advanced | تغییر شرایط و تمرین ظرفیت/Velocity |
-| Team | آیتم‌های واقعی بک‌لاگ با پاک‌سازی دستی اتاق بعد از پایان |
+| [Start / local exercise](https://mehdimoein-max.github.io/poker/) | One device, a guided fruit-salad exercise and locally stored reports |
+| [Online team session](https://mehdimoein-max.github.io/poker/online-v2.html) | Multiple participants, invite link or room code, simultaneous votes and agreement |
 
-بازیکنان با لینک یا کد دعوت وارد می‌شوند؛ میزبان می‌تواند رأی‌ها را نمایش دهد، Product Owner به سؤال‌ها پاسخ دهد و تیم به اجماع برسد. خروجی‌ها شامل PNG، CSV و JSON است. در حالت آموزشی، امکان مقایسه با تیم‌های دارای مرجع مشترک وجود دارد.
+Both game interfaces offer **Persian / English**, with RTL/LTR layout and a browser-local language preference. Change language without reloading or switching rooms. An English user can join the same room as a Persian user. Existing results, room identifiers, query parameters and public URLs are retained. User-entered names, questions and tasks are never machine-translated.
 
-### Start here
+Planning Poker teaches relative estimation and the value of discussing disagreements. Story points are not hours. In the exercise, one item is treated as a reference of 1 SP.
 
-- **Multiplayer:** [online-v2.html](https://mehdimoein-max.github.io/poker/online-v2.html), powered by Firebase Realtime Database and anonymous Firebase Authentication.
-- **Local exercise:** [index.html](https://mehdimoein-max.github.io/poker/), single-browser exercise with local report storage. It still loads third-party assets; it is not guaranteed to run fully offline.
-- The existing URLs, room IDs, database namespaces and Firebase configuration are intentionally preserved. See [Firebase setup](FIREBASE-SETUP.md).
+## Online modes
+
+| Mode | Purpose |
+| --- | --- |
+| Quick | Short exercise with 2–4 fruit items |
+| Standard | Estimation, voting rounds and convergence analysis |
+| Advanced | Events, capacity and velocity exercise |
+| Team | Real team backlog; manual room cleanup needed after finishing |
+
+The host creates a room, participants join by link/code, vote independently, ask the Product Owner questions, reveal votes, discuss and agree. Reports include PNG, CSV and JSON.
 
 ## Privacy and security
 
-This is a learning tool, not an enterprise-secure collaboration system. Use pseudonyms and non-confidential tasks. Invite links are not organizational authentication. Educational votes may remain stored; Team-mode data requires the host to clean up the room manually after finishing and saving the report. Never assume a room expired automatically. Read [security guidance](SECURITY.md) before connecting a real team's backlog.
+This is an educational tool, not an enterprise-secure collaboration system. Use synthetic names and tasks. A room code is not secure organizational authentication; educational records may persist, and Team-mode data is removed only after the finished room is manually cleaned up. [Security guidance](SECURITY.md) · [راهنمای امنیت فارسی](SECURITY.fa.md).
 
 ## Run locally
 
-Prerequisites: Python 3 and a modern browser. Node.js is needed for static checks.
+Prerequisites: Python 3, Node.js and a modern browser.
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000/ for the local exercise. For development, do **not** create or modify rooms in the existing production Firebase project from a local copy. Set up separate non-production Firebase configuration or intercept requests with a mock; see [Firebase setup](FIREBASE-SETUP.md). The local smoke test uses a mock and never connects to production.
+Open http://localhost:8000/ for the local exercise. The multiplayer page connects to Firebase. **Do not use the production project for development/testing.** Use a separately authorized staging Firebase project or the local test doubles.
+
+The local exercise has no Firebase backend, but still loads third-party font/style/image-export assets; fully offline operation is not guaranteed.
 
 ```sh
 python3 tests/check_project.py
-node --test tests/local-regression.cjs
+python3 tests/check_i18n.py
+node --test tests/*-regression.cjs
 ```
 
-For browser smoke tests install Playwright in a virtual environment, then install Chromium:
+For browser smoke testing, install in a virtual environment:
 
 ```sh
 python3 -m pip install playwright==1.62.0
@@ -53,21 +61,21 @@ python3 -m playwright install chromium
 python3 tests/browser_smoke.py
 ```
 
+The smoke suite runs against local HTML with Firebase stubs, never production. Live multi-device and Firebase authorization acceptance remain separate gates.
+
 ## Repository map
 
-- `index.html` – original local exercise (V1).
-- `online-v2.html` – main online experience (V2).
-- `firebase-config.js` – web client configuration; never add service-account credentials.
-- `database.rules.json` – Firebase access rules (including historical namespaces).
-- `FIREBASE-SETUP.md` – deployment prerequisites and compatibility.
-- `tests/` – syntax, references and browser smoke checks.
-- `docs/QA.md` – manual release checklist; `SECURITY.md` – security and privacy limits.
-- `code.js` – historical sample script; not loaded by the current pages.
+- `index.html` — unified start and original local exercise.
+- `online-v2.html` — multiplayer experience, stable existing URL.
+- `i18n.js`, `offline-i18n.js`, `online-i18n.js` — shared locale engine and page catalogs.
+- `firebase-config.js`, `database.rules.json` — existing Firebase client settings/rules. No admin credentials.
+- [Firebase setup](FIREBASE-SETUP.md) · [راه‌اندازی فارسی](FIREBASE-SETUP.fa.md).
+- [QA and release checklist](docs/QA.md) · [چک‌لیست فارسی](docs/QA.fa.md).
+- [Prioritized roadmap](docs/ROADMAP.md) · [نقشه راه فارسی](docs/ROADMAP.fa.md).
+- [Change history](CHANGELOG.md) · [تغییرات فارسی](CHANGELOG.fa.md).
 
-## Maintainer and project status
+## Maintainer and license
 
-Mehdi Moein · [PMPiran](https://pmpiran.com/) · [LinkedIn](https://www.linkedin.com/in/mehdi-moein/)
+Mehdi Moein · [PMPiran](https://pmpiran.com/) · [LinkedIn](https://www.linkedin.com/in/mehdi-moein/).
 
-This is a training-oriented project. Changes are reviewed in a branch before release; live multi-device acceptance and Firebase rules verification are separate gates. See [CHANGELOG](CHANGELOG.md).
-
-**License:** No open-source license has been assigned yet. Public visibility does not grant unrestricted reuse. Obtain the maintainer's approval for reuse until licensing is decided.
+No open-source license has yet been assigned. Public visibility does not itself grant unrestricted reuse. Obtain maintainer approval until a license is chosen.

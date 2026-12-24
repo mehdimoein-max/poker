@@ -1,5 +1,7 @@
 # Security and privacy
 
+[فارسی](SECURITY.fa.md)
+
 ## Current design and limitations
 
 - The application uses anonymous Firebase Authentication, not company identities. Shared room codes are not passwords or an access-control replacement. Share invitation links only with intended participants.
@@ -7,7 +9,7 @@
 - Team mode uses room-scoped records; the host must finish the game and explicitly clean up after saving the exports. Closing a tab or ending a round does not delete the room. Automatic expiration is not implemented.
 - Do not enter real personal identifiers, confidential backlog data or client information. JSON exports include detailed votes and participant labels.
 - Client Firebase web configuration is not a server secret. Do not publish admin credentials, service-account files or private API tokens. Protect data with verified database rules, membership/role checks and usage restrictions.
-- Current rule review found defaults deny root access and hide other players’ votes until reveal, but the room invitation allows self-joining and room metadata is readable to authenticated users who know the code. Stronger team access and data-retention controls need a design decision.
+- Current rule review found defaults deny root access and hide other players’ votes until reveal, but the room invitation allows self-joining and room metadata is readable to authenticated users who know the code. Team-mode task text may be in room metadata, and the member-write rule does not restrict joining to the lobby. Language is only a display preference, not authorization. Stronger team access and data-retention controls need a design decision.
 - No claim is made that checked-in rules match deployed rules. Test with the Firebase Emulator Suite and a staging project before publishing rules changes; keep all historical namespaces unless a tested migration is approved.
 
 ## How to report a security concern

@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Planning Poker | تمرین محلی PMPiran</title>
+    <title>Planning Poker | بازی تخمین گروهی PMPiran</title>
     <meta name="description" content="تمرین محلی تخمین چابک با سالاد میوه؛ برای جلسه چندنفره به نسخه آنلاین PMPiran بروید.">
+    <script src="i18n.js"></script>
+    <script src="offline-i18n.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- HTML2Canvas for image saving -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -304,7 +306,7 @@
             width: 100%;
             border-collapse: collapse;
             margin-top: 1.5rem;
-            direction: rtl;
+            direction: inherit;
         }
         .report-table th, .report-table td {
             border: 1px solid #e5e7eb;
@@ -327,17 +329,37 @@
             display: inline-block;
             margin-top: 1rem;
         }
+        /* Keep alignment logical when the interface switches language. */
+        [dir="ltr"] .text-right, [dir="ltr"] [style*="text-align:right"] { text-align: left !important; }
+        [dir="ltr"] .list-disc { padding-inline-start: 1.5rem; padding-inline-end: 0; text-align: start; }
+        .fruit-option { color: inherit; background-color: white; font: inherit; }
+        .fruit-option:focus-visible, .tab-button:focus-visible { outline: 3px solid #00569b; outline-offset: 3px; }
+
+        /* Unified entry point. The original local form and online URL remain unchanged. */
+        .container { box-sizing: border-box; }
+        .poker-start { text-align: start; }
+        .start-hero { background: #00569b; color: white; border-radius: 18px; padding: clamp(18px, 4vw, 30px); margin-bottom: 1rem; }
+        .start-hero strong { font-size: .95rem; color: #dfedfa; letter-spacing: .04em; }
+        .start-hero h1 { font-size: clamp(1.8rem, 6vw, 2.7rem); line-height: 1.15; margin: .4rem 0; }
+        .start-hero p { margin: 0; color: #e7f1fb; line-height: 1.8; }
+        .start-heading { font-size: 1.25rem; margin: .75rem 0; font-weight: 750; }
+        .start-choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .8rem; }
+        .start-choice { display: flex; flex-direction: column; gap: .5rem; border: 1px solid #c8d9ea; border-radius: 16px; background: #f8fafc; padding: 1rem; }
+        .start-choice h3 { font-weight: 750; font-size: 1.1rem; margin: 0; }
+        .start-choice p { flex: 1; margin: 0; line-height: 1.8; color: #42566a; }
+        .start-icon { font-size: 1.8rem; }
+        .start-action { display: block; text-align: center; padding: .65rem .85rem; border-radius: 9px; background: #00569b; color: white; text-decoration: none; font-weight: 650; min-height: 44px; box-sizing: border-box; }
+        .start-action.secondary { background: white; color: #00569b; border: 1px solid #00569b; }
+        .start-action:focus-visible { outline: 3px solid #e94e0b; outline-offset: 3px; }
+        .start-note { color: #475569; font-size: .85rem; line-height: 1.8; margin: .8rem 0; }
+        .local-start-form { border-top: 1px solid #dfe7ef; padding-top: 1rem; margin-top: .8rem; }
+        @media(max-width: 560px) { body { padding: .6rem; } .container { width: 100%; max-width: 100%; padding: .8rem; } .start-choices { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
+<noscript>برای بازی JavaScript را فعال کنید. / Enable JavaScript to play.</noscript>
 
 <div class="container">
-    <section style="margin-bottom:1.25rem;padding:1rem;border:1px solid #cbd5e1;border-radius:12px;text-align:right">
-        <strong>Planning Poker | PMPiran</strong>
-        <p style="margin:.5rem 0">نسخهٔ محلی برای تمرین روی یک دستگاه؛ برای رأی‌گیری هم‌زمان اعضای تیم، نسخه آنلاین را باز کنید.</p>
-        <a href="online-v2.html" style="display:inline-block;background:#00569b;color:white;padding:.65rem 1rem;border-radius:8px;text-decoration:none">ورود به نسخه آنلاین</a>
-        <p style="font-size:.85rem;color:#475569;margin:.5rem 0 0">گزارش این نسخه در مرورگر شما ذخیره می‌شود؛ بعضی امکانات نمایشی و خروجی تصویر به اینترنت نیاز دارند.</p>
-    </section>
     <!-- Tab Navigation -->
     <div class="tab-buttons">
         <button id="tab-enter" class="tab-button active">ورود</button>
@@ -351,12 +373,37 @@
 
     <!-- Tab Content -->
     <div id="tab-content-enter" class="tab-content">
-        <h1 class="text-3xl font-bold mb-6">به بازی برنامه‌ریزی پوکر خوش آمدید!</h1>
+        <section class="poker-start" aria-label="انتخاب شیوه بازی">
+            <div class="start-hero">
+                <strong>PMPiran</strong>
+                <h1>Planning Poker</h1>
+                <p>تخمین نسبی، گفت‌وگوی تیمی و تمرین تعاملی چابک</p>
+            </div>
+            <h2 class="start-heading">چطور می‌خواهید بازی کنید؟</h2>
+            <div class="start-choices">
+                <article class="start-choice local">
+                    <span aria-hidden="true" class="start-icon">🍓</span>
+                    <h3>تمرین محلی</h3>
+                    <p>روی یک دستگاه، تخمین سالاد میوه را تمرین کنید. نتایج در مرورگر ذخیره می‌شود.</p>
+                    <a class="start-action secondary" href="#groupName">شروع تمرین محلی</a>
+                </article>
+                <article class="start-choice online">
+                    <span aria-hidden="true" class="start-icon">👥</span>
+                    <h3>جلسه آنلاین تیمی</h3>
+                    <p>اتاق بسازید یا با کد دعوت وارد شوید. مستقل رأی بدهید و به توافق برسید.</p>
+                    <a class="start-action" href="online-v2.html">ورود به نسخه آنلاین</a>
+                </article>
+            </div>
+            <p class="start-note">تمرین محلی به Firebase نیاز ندارد؛ بعضی منابع ظاهری و خروجی تصویر به اینترنت وابسته‌اند.</p>
+        </section>
+        <section class="local-start-form" aria-label="شروع تمرین محلی">
+        <h2 class="text-xl font-bold mb-4">شروع تمرین محلی</h2>
         <p class="mb-4">برای شروع، نام گروه خود را وارد کنید.</p>
-        <input type="text" id="groupName" placeholder="نام گروه" class="w-full px-4 py-2 mb-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+        <input type="text" id="groupName" dir="auto" aria-label="نام گروه" placeholder="نام گروه" class="w-full px-4 py-2 mb-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
         <button id="startButton" class="button-primary w-full">
             شروع بازی
         </button>
+        </section>
     </div>
 
     <div id="tab-content-scenario" class="tab-content hidden">
@@ -387,9 +434,9 @@
         <div class="mb-6 text-right">
             <h2 class="text-xl font-bold mb-2">🔹 تعریف استوری پوینت</h2>
             <p class="text-gray-700 leading-relaxed">
-                استوری پوینت یک واحد نسبی برای اندازه‌گیری حجم کار هست.
+                استوری پوینت یک واحد نسبی برای اندازه‌گیری حجم کار است.
                 <br>
-                «کاری که ۱۰ استوری پوینت هست، تقریباً ده برابر انرژی و تلاش بیشتری از کاری می‌خواد که ۱ استوری پوینت هست.»
+                «کاری که ۱۰ استوری پوینت دارد، لزوماً دقیقاً ده برابر یک کار ۱ پوینتی نیست؛ عدد بزرگ‌تر نشان‌دهنده برآورد نسبی بزرگ‌تر است.»
                 <br>
                 استوری پوینت زمان دقیق نیست؛ بلکه ترکیبیه از:
                 <br>
@@ -407,13 +454,13 @@
                 <br>
                 استوری پوینت باعث می‌شه تیم‌ها به صورت نسبی آیتم‌ها رو با هم مقایسه کنن.
                 <br>
-                مثلا بگن: «کار A حدوداً دو برابر سخت‌تر از کار B هست» → پس اگر B = 3 پوینت، A = 6 پوینت.
+                مثلا بگن: «کار A حدوداً دو برابر سخت‌تر از کار B هست»؛ اگر B سه پوینت باشد، تیم می‌تواند نزدیک‌ترین کارت موجود را برای A انتخاب کند.
             </p>
         </div>
         <div class="mb-6 text-right">
             <h2 class="text-xl font-bold mb-2">🔹 مقیاس رایج</h2>
             <p class="text-gray-700 leading-relaxed">
-                بیشتر تیم‌ها از سری فیبوناچی استفاده می‌کنن:
+                این بازی از یک مقیاس تعدیل‌شده با الهام از دنباله فیبوناچی استفاده می‌کند:
             </p>
             <div class="cards-container">
                 <div class="card">1</div>
@@ -484,11 +531,11 @@
         <div class="mt-8 text-right p-4 bg-gray-100 rounded-lg">
             <h3 class="text-xl font-bold mb-2">مفهوم ولاسیتی (Velocity)</h3>
             <p class="text-gray-700 leading-relaxed">
-                با توجه به امتیازهایی که برای هر میوه دادید، اگر تیم شما یک روز کامل فقط سالاد درست کند، چند سالاد میوه می‌تواند درست کند؟
+                با توجه به امتیازهایی که برای هر میوه دادید، اگر تیم شما یک روز کامل فقط سالاد درست کند، چند سالاد میوه می‌تواند درست کند؟ این صرفاً یک مثال آموزشی است، نه اندازه‌گیری ولاسیتی واقعی اسپرینت.
             </p>
             <div class="mt-4 flex flex-col sm:flex-row items-center justify-end">
                 <label for="velocityInput" class="text-gray-700 sm:ml-4 mb-2 sm:mb-0">تعداد سالاد:</label>
-                <input type="number" id="velocityInput" placeholder="تعداد" class="w-full sm:w-24 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-left">
+                <input type="number" id="velocityInput" min="0" step="1" placeholder="تعداد" class="w-full sm:w-24 px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-left">
             </div>
         </div>
         
@@ -576,13 +623,13 @@
             
             <!-- لینک‌های شبکه‌های اجتماعی -->
             <div class="social-links">
-                <a href="https://www.instagram.com/pmpiran?igsh=MWFsazhjZWU0NjR6Zw==" target="_blank" rel="noopener noreferrer" class="social-link instagram">
+                <a href="https://www.instagram.com/pmpiran?igsh=MWFsazhjZWU0NjR6Zw==" target="_blank" rel="noopener noreferrer" class="social-link instagram" aria-label="اینستاگرام PMPiran">
                     <i class="fab fa-instagram"></i>
                 </a>
-                <a href="https://t.me/PMPclub" target="_blank" rel="noopener noreferrer" class="social-link telegram">
+                <a href="https://t.me/PMPclub" target="_blank" rel="noopener noreferrer" class="social-link telegram" aria-label="تلگرام PMPiran">
                     <i class="fab fa-telegram"></i>
                 </a>
-                <a href="https://www.linkedin.com/company/pmpiran/?viewAsMember=true" target="_blank" rel="noopener noreferrer" class="social-link linkedin">
+                <a href="https://www.linkedin.com/company/pmpiran/?viewAsMember=true" target="_blank" rel="noopener noreferrer" class="social-link linkedin" aria-label="لینکدین PMPiran">
                     <i class="fab fa-linkedin"></i>
                 </a>
             </div>
@@ -591,7 +638,7 @@
             <div class="founder-linkedin">
                 <h3 class="text-xl font-bold mb-4 text-center">لینکدین مدیر عامل</h3>
                 <div class="flex justify-center">
-                    <a href="https://www.linkedin.com/in/mehdi-moein/" target="_blank" rel="noopener noreferrer" class="social-link linkedin">
+                    <a href="https://www.linkedin.com/in/mehdi-moein/" target="_blank" rel="noopener noreferrer" class="social-link linkedin" aria-label="لینکدین مدیر عامل">
                         <i class="fab fa-linkedin"></i>
                     </a>
                 </div>
@@ -614,13 +661,14 @@
         </div>
     </div>
 
-    <div id="alertMessage" class="alert-message">
+    <div id="alertMessage" class="alert-message" role="alert" aria-live="polite">
         لطفا به همه میوه‌ها امتیاز بدهید.
     </div>
 </div>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const I = window.PokerI18n;
         // Global variables and elements
         const tabButtons = document.querySelectorAll('.tab-button');
         const tabContents = document.querySelectorAll('.tab-content');
@@ -720,7 +768,8 @@
         };
 
         // Show temporary alert message
-        function showAlertMessage() {
+        function showAlertMessage(fa = 'لطفا به همه میوه‌ها امتیاز بدهید.', en = 'Please assign a value to every fruit.') {
+            I.bind(alertMessage, fa, en);
             alertMessage.style.display = 'block';
             setTimeout(() => {
                 alertMessage.style.display = 'none';
@@ -731,14 +780,21 @@
         function renderFruitSelection() {
             fruitSelection.innerHTML = '';
             allFruits.forEach(fruit => {
-                const fruitOption = document.createElement('div');
+                const fruitOption = document.createElement('button');
+                fruitOption.type = 'button';
+                fruitOption.setAttribute('aria-pressed', 'false');
                 fruitOption.className = 'fruit-option';
                 fruitOption.dataset.fruit = fruit.name;
                 
-                fruitOption.innerHTML = `
-                    <span class="selection-emoji">${fruit.emoji}</span>
-                    <span class="text-sm">${fruit.name}</span>
-                `;
+                const emoji = document.createElement('span');
+                emoji.className = 'selection-emoji';
+                emoji.textContent = fruit.emoji;
+                emoji.setAttribute('aria-hidden', 'true');
+                const label = document.createElement('span');
+                label.className = 'text-sm';
+                I.bind(label, fruit.name, I.fruitEnglish(fruit.name));
+                fruitOption.appendChild(emoji);
+                fruitOption.appendChild(label);
                 
                 fruitOption.addEventListener('click', function() {
                     toggleFruitSelection(fruit);
@@ -765,16 +821,20 @@
                 if (selectedFruits.length < 10) {
                     selectedFruits.push(fruit);
                     invalidateFruitVotes();
-                    document.querySelector(`.fruit-option[data-fruit="${fruit.name}"]`).classList.add('selected');
+                    const option = document.querySelector(`.fruit-option[data-fruit="${fruit.name}"]`);
+                    option.classList.add('selected');
+                    option.setAttribute('aria-pressed', 'true');
                 }
             } else {
                 selectedFruits.splice(index, 1);
                 invalidateFruitVotes();
-                document.querySelector(`.fruit-option[data-fruit="${fruit.name}"]`).classList.remove('selected');
+                const option = document.querySelector(`.fruit-option[data-fruit="${fruit.name}"]`);
+                option.classList.remove('selected');
+                option.setAttribute('aria-pressed', 'false');
             }
             
             // Update selection count
-            selectionCount.textContent = `${selectedFruits.length} میوه انتخاب شده از ۱۰ میوه`;
+            I.bind(selectionCount, `${selectedFruits.length} میوه انتخاب شده از ۱۰ میوه`, `${selectedFruits.length} of 10 fruits selected`);
             
             // Enable/disable next button
             nextToInfoButton.disabled = selectedFruits.length !== 10;
@@ -784,19 +844,19 @@
         startButton.addEventListener('click', function() {
             const groupName = groupNameInput.value.trim();
             if (!groupName) {
-                showAlertMessage();
+                showAlertMessage('نام گروه خود را وارد کنید.', 'Enter your team name.');
                 return;
             }
 
             currentGroupName = groupName;
             selectedFruits = [];
             invalidateFruitVotes();
-            selectionCount.textContent = '0 میوه انتخاب شده از ۱۰ میوه';
+            I.bind(selectionCount, '0 میوه انتخاب شده از ۱۰ میوه', '0 of 10 fruits selected');
             nextToInfoButton.disabled = true;
-            displayGroupName.textContent = `نام گروه: ${currentGroupName}`;
-            displayGroupName2.textContent = `نام گروه: ${currentGroupName}`;
-            displayGroupName3.textContent = `نام گروه: ${currentGroupName}`;
-            displayGroupName4.textContent = `نام گروه: ${currentGroupName}`;
+            I.bind(displayGroupName, `نام گروه: ${currentGroupName}`, `Team: ${currentGroupName}`);
+            I.bind(displayGroupName2, `نام گروه: ${currentGroupName}`, `Team: ${currentGroupName}`);
+            I.bind(displayGroupName3, `نام گروه: ${currentGroupName}`, `Team: ${currentGroupName}`);
+            I.bind(displayGroupName4, `نام گروه: ${currentGroupName}`, `Team: ${currentGroupName}`);
 
             // غیرفعال کردن تب ورود
             document.getElementById('tab-enter').classList.add('disabled');
@@ -852,6 +912,10 @@
 
         saveFinalImageButton.addEventListener('click', function() {
             const container = document.querySelector('.container');
+            if (typeof html2canvas !== 'function') {
+                showAlertMessage('خروجی تصویر در دسترس نیست؛ اتصال اینترنت یا مرورگر خود را بررسی کنید.', 'Image export is unavailable. Check your internet connection or browser.');
+                return;
+            }
             html2canvas(container).then(canvas => {
                 const imageURL = canvas.toDataURL('image/png');
                 
@@ -861,23 +925,32 @@
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-            });
+            }).catch(() => showAlertMessage('ساخت تصویر ممکن نشد. دوباره تلاش کنید.', 'Could not create the image. Please try again.'));
         });
 
         // ذخیره نتایج در localStorage
         saveToStorageButton.addEventListener('click', function() {
-            const velocity = velocityInput.value ? parseInt(velocityInput.value) : 0;
+            const velocity = velocityInput.value === '' ? null : Number(velocityInput.value);
+            if (velocity !== null && (!Number.isInteger(velocity) || velocity < 0)) {
+                showAlertMessage('مقدار تعداد سالاد را به صورت عدد صحیح غیرمنفی وارد کنید.', 'Enter a non-negative whole number for the number of salads.');
+                return;
+            }
             const totalPoints = Object.values(userVotes).reduce((sum, points) => sum + points, 0);
-            saveResultsToStorage(currentGroupName, userVotes, totalPoints, velocity);
-            alert('نتایج با موفقیت در گزارش‌ها ذخیره شد.');
+            if (saveResultsToStorage(currentGroupName, userVotes, totalPoints, velocity)) {
+                alert(I.t('نتایج با موفقیت در گزارش‌ها ذخیره شد.', 'Results saved to reports.'));
+            }
         });
 
         // پاک کردن همه گزارش‌ها
         clearAllReports.addEventListener('click', function() {
-            if (confirm('آیا از حذف همه گزارش‌ها اطمینان دارید؟')) {
-                localStorage.removeItem('pokerPlanningReports');
-                loadReports();
-                alert('همه گزارش‌ها حذف شدند.');
+            if (confirm(I.t('آیا از حذف همه گزارش‌ها اطمینان دارید؟', 'Are you sure you want to delete all reports?'))) {
+                try {
+                    localStorage.removeItem('pokerPlanningReports');
+                    loadReports();
+                    alert(I.t('همه گزارش‌ها حذف شدند.', 'All reports were deleted.'));
+                } catch {
+                    showAlertMessage('دسترسی به فضای ذخیره‌سازی مرورگر ممکن نیست.', 'Browser storage is unavailable.');
+                }
             }
         });
 
@@ -928,6 +1001,7 @@
                 const selectElement = document.createElement('select');
                 selectElement.className = 'story-points-select';
                 selectElement.dataset.fruit = fruit.name;
+                I.attr(selectElement, 'aria-label', `امتیاز ${fruit.name}`, `Story points for ${I.fruitEnglish(fruit.name)}`);
                 
                 // Add an event listener to handle voting
                 selectElement.addEventListener('change', function() {
@@ -955,10 +1029,15 @@
                     selectElement.appendChild(option);
                 });
 
-                fruitItem.innerHTML += `
-                    <span class="fruit-emoji">${fruit.emoji}</span>
-                    <span class="mt-2 text-sm font-bold">${fruit.name}</span>
-                `;
+                const emoji = document.createElement('span');
+                emoji.className = 'fruit-emoji';
+                emoji.textContent = fruit.emoji;
+                emoji.setAttribute('aria-hidden', 'true');
+                const label = document.createElement('span');
+                label.className = 'mt-2 text-sm font-bold';
+                I.bind(label, fruit.name, I.fruitEnglish(fruit.name));
+                fruitItem.appendChild(emoji);
+                fruitItem.appendChild(label);
                 fruitItem.appendChild(selectElement);
                 fruitGrid.appendChild(fruitItem);
             });
@@ -984,13 +1063,19 @@
                 const resultCard = document.createElement('div');
                 resultCard.className = 'result-card';
 
-                resultCard.innerHTML = `
-                    <span class="fruit-emoji text-5xl mb-2">${fruit.emoji}</span>
-                    <h4 class="font-bold text-xl mb-2">${fruitName}</h4>
-                    <span class="inline-block bg-gray-200 rounded-full px-4 py-2 text-2xl font-semibold text-gray-700">
-                        ${points}
-                    </span>
-                `;
+                const emoji = document.createElement('span');
+                emoji.className = 'fruit-emoji text-5xl mb-2';
+                emoji.textContent = fruit.emoji;
+                emoji.setAttribute('aria-hidden', 'true');
+                const label = document.createElement('h4');
+                label.className = 'font-bold text-xl mb-2';
+                I.bind(label, fruitName, I.fruitEnglish(fruitName));
+                const badge = document.createElement('span');
+                badge.className = 'inline-block bg-gray-200 rounded-full px-4 py-2 text-2xl font-semibold text-gray-700';
+                badge.textContent = points;
+                resultCard.appendChild(emoji);
+                resultCard.appendChild(label);
+                resultCard.appendChild(badge);
 
                 resultsContainer.appendChild(resultCard);
             });
@@ -1008,13 +1093,19 @@
                 const resultCard = document.createElement('div');
                 resultCard.className = 'result-card';
 
-                resultCard.innerHTML = `
-                    <span class="fruit-emoji text-5xl mb-2">${fruit.emoji}</span>
-                    <h4 class="font-bold text-xl mb-2">${fruitName}</h4>
-                    <span class="inline-block bg-green-100 rounded-full px-4 py-2 text-2xl font-semibold text-green-700">
-                        ${points}
-                    </span>
-                `;
+                const emoji = document.createElement('span');
+                emoji.className = 'fruit-emoji text-5xl mb-2';
+                emoji.textContent = fruit.emoji;
+                emoji.setAttribute('aria-hidden', 'true');
+                const label = document.createElement('h4');
+                label.className = 'font-bold text-xl mb-2';
+                I.bind(label, fruitName, I.fruitEnglish(fruitName));
+                const badge = document.createElement('span');
+                badge.className = 'inline-block bg-green-100 rounded-full px-4 py-2 text-2xl font-semibold text-green-700';
+                badge.textContent = points;
+                resultCard.appendChild(emoji);
+                resultCard.appendChild(label);
+                resultCard.appendChild(badge);
 
                 finalResultsContainer.appendChild(resultCard);
             });
@@ -1024,15 +1115,35 @@
             return totalPoints;
         }
 
+        // Keep local report storage schema and fruit keys compatible; add ISO timestamp for future localization.
+        function readReports() {
+            try {
+                const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
+                if (!Array.isArray(reports)) throw new Error('Invalid report format');
+                return reports;
+            } catch {
+                showAlertMessage('خواندن گزارش‌های ذخیره‌شده ممکن نیست.', 'Unable to read saved reports.');
+                return null;
+            }
+        }
+
+        function reportDate(report, lang) {
+            if (!report.createdAt) return report.timestamp ?? ''; // legacy text, do not reinterpret
+            const date = new Date(report.createdAt);
+            if (Number.isNaN(date.getTime())) return report.timestamp ?? '';
+            return date.toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-GB');
+        }
+
         // ذخیره نتایج در localStorage
         function saveResultsToStorage(groupName, votes, totalPoints, velocity) {
             // دریافت گزارش‌های موجود
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
-            
+            const reports = readReports();
+            if (!reports) return false;
             // ایجاد گزارش جدید
             const newReport = {
                 id: Date.now(),
                 timestamp: new Date().toLocaleString('fa-IR'),
+                createdAt: new Date().toISOString(),
                 groupName: groupName,
                 votes: votes,
                 totalPoints: totalPoints,
@@ -1043,23 +1154,28 @@
             reports.push(newReport);
             
             // ذخیره در localStorage
-            localStorage.setItem('pokerPlanningReports', JSON.stringify(reports));
-            
-            // بارگذاری مجدد گزارش‌ها
+            try {
+                localStorage.setItem('pokerPlanningReports', JSON.stringify(reports));
+            } catch {
+                showAlertMessage('ذخیره گزارش در مرورگر ممکن نیست.', 'Unable to save the report in browser storage.');
+                return false;
+            }
             loadReports();
+            return true;
         }
 
         // بارگذاری گزارش‌ها از localStorage
         function loadReports() {
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
+            const reports = readReports();
             reportsTableBody.innerHTML = '';
-            
-            if (reports.length === 0) {
-                reportsTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-4 text-gray-500">هیچ گزارشی یافت نشد.</td>
-                    </tr>
-                `;
+            if (!reports || reports.length === 0) {
+                const row = document.createElement('tr');
+                const cell = row.insertCell();
+                cell.className = 'py-4 text-gray-500';
+                cell.setAttribute('colspan', '5');
+                if (reports) I.bind(cell, 'هیچ گزارشی یافت نشد.', 'No reports found.');
+                else I.bind(cell, 'گزارش‌ها در دسترس نیستند.', 'Reports are unavailable.');
+                reportsTableBody.appendChild(row);
                 return;
             }
             
@@ -1068,19 +1184,20 @@
                 const row = document.createElement('tr');
                 
                 // Stored values (including group names) are data, never HTML.
-                for (const value of [report.timestamp, report.groupName, report.totalPoints]) {
+                I.bind(row.insertCell(), reportDate(report, 'fa'), reportDate(report, 'en'));
+                for (const value of [report.groupName, report.totalPoints]) {
                     row.insertCell().textContent = value ?? '';
                 }
-                const makeAction = (className, label) => {
+                const makeAction = (className, fa, en) => {
                     const button = document.createElement('button');
                     button.type = 'button';
                     button.className = className;
                     button.dataset.id = String(report.id);
-                    button.textContent = label;
+                    I.bind(button, fa, en);
                     row.insertCell().appendChild(button);
                 };
-                makeAction('view-details-btn text-blue-500 hover:text-blue-700', 'مشاهده جزئیات');
-                makeAction('delete-report-btn text-red-500 hover:text-red-700', 'حذف');
+                makeAction('view-details-btn text-blue-500 hover:text-blue-700', 'مشاهده جزئیات', 'View details');
+                makeAction('delete-report-btn text-red-500 hover:text-red-700', 'حذف', 'Delete');
                 
                 reportsTableBody.appendChild(row);
             });
@@ -1103,42 +1220,47 @@
 
         // مشاهده جزئیات گزارش
         function viewReportDetails(reportId) {
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
+            const reports = readReports();
+            if (!reports) return;
             const report = reports.find(r => r.id === reportId);
             
             if (!report) return;
             
             const details = [
-                `جزئیات گزارش: ${report.groupName}`,
-                `تاریخ: ${report.timestamp}`,
-                `امتیاز کل: ${report.totalPoints}`,
-                `تعداد سالاد (ولاسیتی): ${report.velocity || 'ثبت نشده'}`,
+                I.t(`جزئیات گزارش: ${report.groupName}`, `Report details: ${report.groupName}`),
+                I.t(`تاریخ: ${reportDate(report, 'fa')}`, `Date: ${reportDate(report, 'en')}`),
+                I.t(`امتیاز کل: ${report.totalPoints}`, `Total points: ${report.totalPoints}`),
+                I.t(`تعداد سالاد (مثال ولاسیتی): ${report.velocity ?? 'ثبت نشده'}`, `Salads (velocity example): ${report.velocity ?? 'Not recorded'}`),
                 '',
-                'امتیازهای میوه‌ها:',
-                ...Object.entries(report.votes || {}).map(([fruit, points]) => `${fruit}: ${points} امتیاز`)
+                I.t('امتیازهای میوه‌ها:', 'Fruit points:'),
+                ...Object.entries(report.votes || {}).map(([fruit, points]) => I.t(`${fruit}: ${points} امتیاز`, `${I.fruitEnglish(fruit)}: ${points} points`))
             ];
             alert(details.join('\n'));
         }
 
         // حذف گزارش
         function deleteReport(reportId) {
-            if (!confirm('آیا از حذف این گزارش اطمینان دارید؟')) return;
+            if (!confirm(I.t('آیا از حذف این گزارش اطمینان دارید؟', 'Are you sure you want to delete this report?'))) return;
             
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
+            const reports = readReports();
+            if (!reports) return;
             const filteredReports = reports.filter(r => r.id !== reportId);
             
-            localStorage.setItem('pokerPlanningReports', JSON.stringify(filteredReports));
-            loadReports();
-            
-            alert('گزارش با موفقیت حذف شد.');
+            try {
+                localStorage.setItem('pokerPlanningReports', JSON.stringify(filteredReports));
+                loadReports();
+                alert(I.t('گزارش با موفقیت حذف شد.', 'The report was deleted.'));
+            } catch {
+                showAlertMessage('حذف گزارش ممکن نیست.', 'Unable to delete the report.');
+            }
         }
 
         // دانلود گزارش‌ها به صورت CSV
         function downloadReportsAsCSV() {
-            const reports = JSON.parse(localStorage.getItem('pokerPlanningReports')) || [];
-            
+            const reports = readReports();
+            if (!reports) return;
             if (reports.length === 0) {
-                alert('هیچ گزارشی برای دانلود وجود ندارد.');
+                alert(I.t('هیچ گزارشی برای دانلود وجود ندارد.', 'There are no reports to download.'));
                 return;
             }
             
@@ -1151,14 +1273,14 @@
                 return '"' + cell.replace(/"/g, '""') + '"';
             };
             const rows = [
-                ['تاریخ', 'نام گروه', 'امتیاز کل', 'تعداد سالاد'],
-                ...reports.map(report => [report.timestamp, report.groupName, report.totalPoints, report.velocity ?? ''])
+                [I.t('تاریخ', 'Date'), I.t('نام گروه', 'Team name'), I.t('امتیاز کل', 'Total points'), I.t('تعداد سالاد', 'Number of salads')],
+                ...reports.map(report => [reportDate(report, I.lang()), report.groupName, report.totalPoints, report.velocity ?? ''])
             ];
             const csvContent = '\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            const date = new Date().toLocaleDateString('fa-IR');
+            const date = new Date().toISOString().slice(0, 10);
             
             link.setAttribute("href", url);
             link.setAttribute("download", `poker_reports_${date}.csv`);

@@ -1,7 +1,12 @@
 # Quality gates
 
+[فارسی](QA.fa.md) · [Roadmap](ROADMAP.md)
+
 ## Automated (run before review)
 
+- [ ] `python3 tests/check_i18n.py` audits built-in Persian static text and attribute coverage.
+- [ ] `node --test tests/i18n-regression.cjs` verifies FA/EN state, directions, persistence and room-link preservation.
+- [ ] `node --test tests/online-regression.cjs` exercises actual online module with deterministic Firebase/DOM adapters: create and join, connection gate, resume, vote/reveal/consensus, PO clarification/retry, and bilingual exports without production access.
 - [ ] `python3 tests/check_project.py` verifies HTML IDs, references, entry links, script syntax and database-rule JSON structure.
 - [ ] `node --test tests/local-regression.cjs` verifies actual V1 script behavior with a deterministic DOM mock: navigation, vote totals, saving, changing selection, report rendering and CSV escaping.
 - [ ] `python3 tests/browser_smoke.py` runs real Chromium against a local HTTP server with external resources blocked or mocked. Covers the local fruit-selection/voting/report-save journey, changing fruit and rebuilding the grid, stored report rendering, CSV injection regression, multiplayer entry form and mobile entry layout.
@@ -26,6 +31,9 @@ Use an isolated test Firebase project with the production-equivalent rules. Neve
 | QA09 | Advanced capacity / velocity | Only completed work contributes to actual velocity |
 | QA10 | Team cleanup / learning cleanup | Correct data removed or retained; export-before-delete works |
 | QA11 | Firebase rules with unauthorized/nonmember clients | Cross-room and role violations denied; blind votes remain secret; direct writes constrained |
-| QA12 | Responsive / accessibility | Mobile and desktop, keyboard navigation, readable RTL Persian text and sensible focus behavior |
+| QA12 | Responsive / accessibility | Mobile (390 px) and desktop, keyboard navigation, fullscreen, RTL/LTR text and sensible focus behavior |
+| QA13 | Mixed-language room | Host uses Persian; participant English. Switch during setup, voting, PO question, consensus, and results; preserve input/votes/room data. User text stays literal; labels localize, canonical JSON remains compatible |
+| QA14 | Disconnect and recovery | Disconnect during create/join and voting, reconnect; clear status, no duplicate/unexpected votes, valid resume behavior |
+| QA15 | Known-code / late join | Attempt join before/after end and direct room metadata/revealed vote reads. Current rules permit authenticated known-code metadata and self-joining; decide membership approval and retention before production use |
 
 Release only after documenting environment, browser/device, date, outcomes, known limitations and the maintainer's approval. Preserve the current public URLs and historical data unless migration is agreed and separately tested.

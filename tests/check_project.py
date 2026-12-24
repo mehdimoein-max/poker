@@ -63,7 +63,7 @@ def main():
             assert not missing, (filename, sorted(missing))
             check_js(js, module)
         print(f"PASS {filename}: {len(page.ids)} unique IDs, script syntax, ID references, alternative entry link")
-    for filename in ("firebase-config.js", "code.js"):
+    for filename in ("firebase-config.js", "code.js", "i18n.js", "offline-i18n.js", "online-i18n.js"):
         check_js((ROOT / filename).read_text(encoding="utf-8"), module=filename.startswith("firebase"))
         print(f"PASS {filename}: JavaScript syntax")
     rules = json.loads((ROOT / "database.rules.json").read_text(encoding="utf-8"))["rules"]
