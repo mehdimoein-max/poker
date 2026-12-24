@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.venv/
+__pycache__/
+test-results/
+playwright-report/
+firebase-debug.log
+firebase-debug.*.log
+*.pem
+service-account*.json

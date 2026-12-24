@@ -1,11 +1,19 @@
-# PMPiran Planning Poker
+# Firebase setup — PMPiran Planning Poker
 
-Two game versions: index.html (original offline V1) and online-v2.html (current Firebase online V2, formerly V5).
+The public site keeps two stable entry points: `index.html` (local V1) and `online-v2.html` (multiplayer V2, formerly V5). The online production URL is https://mehdimoein-max.github.io/poker/online-v2.html.
 
-1. Firebase Spark project: https://console.firebase.google.com/project/pmpiran-learning-games/overview
-2. Web app config is in firebase-config.js; Anonymous Authentication must be enabled.
-3. Realtime Database: paste database.rules.json into Rules and Publish. The latest rules allow an optional group name.
-4. GitHub Pages main/root: https://mehdimoein-max.github.io/poker/online-v2.html
-5. Test create/join, reveal, consensus, PNG, comparison, cleanup. PNG includes team name, reference, consensus per fruit and total, not individual votes. Detailed votes remain in JSON/Firebase.
+## Development and staging first
 
-Existing database namespaces are intentionally retained, including activeRoomsV5, votingRecordsV5 and teamComparisonsV5, so existing results remain compatible. Older HTML entrypoints are retired. Do not delete Firebase data or publish admin credentials. Live tests required after rules updates.
+1. Obtain authorization to create/use a separate Firebase development project.
+2. Enable Anonymous Authentication, create a Realtime Database, and copy **that development web app configuration** to a separate development working copy of `firebase-config.js`. Do not commit production admin credentials or service account keys.
+3. Test the checked-in `database.rules.json` with the Firebase Emulator Suite. Review whether all required actors can perform the allowed operations and prohibited writes/reads are rejected.
+4. Apply the verified rules only to the authorized staging project. Use the [QA checklist](docs/QA.md) with synthetic data and multiple browser sessions.
+5. Before production release, obtain maintainer approval, back up necessary settings/data, verify rule differences and existing sessions, and plan rollback.
+
+The production Firebase project is `pmpiran-learning-games`. Do not publish rules or modify live data as part of local development. The web app configuration is not an authorization substitute.
+
+## Compatibility and retention
+
+The existing database namespaces (including `activeRoomsV5`, `votingRecordsV5`, `teamComparisonsV5` and historical namespaces) are intentionally retained. Existing results need to stay compatible. The PNG reports team/reference, consensus per item and total; it omits individual votes. JSON reports can contain participant names and detailed vote history.
+
+Team-mode records remain in the active room until the host manually cleans up after the finished session. Educational votes and comparison records can persist. Do not delete existing Firebase records or introduce automatic deletion without an approved retention policy. See [security guidance](SECURITY.md).

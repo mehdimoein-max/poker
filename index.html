@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بازی برنامه‌ریزی پوکر سالاد میوه</title>
+    <title>Planning Poker | تمرین محلی PMPiran</title>
+    <meta name="description" content="تمرین محلی تخمین چابک با سالاد میوه؛ برای جلسه چندنفره به نسخه آنلاین PMPiran بروید.">
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- HTML2Canvas for image saving -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -331,6 +332,12 @@
 <body>
 
 <div class="container">
+    <section style="margin-bottom:1.25rem;padding:1rem;border:1px solid #cbd5e1;border-radius:12px;text-align:right">
+        <strong>Planning Poker | PMPiran</strong>
+        <p style="margin:.5rem 0">نسخهٔ محلی برای تمرین روی یک دستگاه؛ برای رأی‌گیری هم‌زمان اعضای تیم، نسخه آنلاین را باز کنید.</p>
+        <a href="online-v2.html" style="display:inline-block;background:#00569b;color:white;padding:.65rem 1rem;border-radius:8px;text-decoration:none">ورود به نسخه آنلاین</a>
+        <p style="font-size:.85rem;color:#475569;margin:.5rem 0 0">گزارش این نسخه در مرورگر شما ذخیره می‌شود؛ بعضی امکانات نمایشی و خروجی تصویر به اینترنت نیاز دارند.</p>
+    </section>
     <!-- Tab Navigation -->
     <div class="tab-buttons">
         <button id="tab-enter" class="tab-button active">ورود</button>
@@ -563,19 +570,19 @@
                 بازی برنامه‌ریزی پوکر سالاد میوه نیز یکی از ابزارهای آموزشی ارائه شده توسط PMPiran است که به درک بهتر مفاهیم تخمین و برنامه‌ریزی در مدیریت پروژه کمک می‌کند.
             </p>
             
-            <a href="https://pmpiran.com/" target="_blank" class="website-link">
+            <a href="https://pmpiran.com/" target="_blank" rel="noopener noreferrer" class="website-link">
                 بازدید از وبسایت PMPiran
             </a>
             
             <!-- لینک‌های شبکه‌های اجتماعی -->
             <div class="social-links">
-                <a href="https://www.instagram.com/pmpiran?igsh=MWFsazhjZWU0NjR6Zw==" target="_blank" class="social-link instagram">
+                <a href="https://www.instagram.com/pmpiran?igsh=MWFsazhjZWU0NjR6Zw==" target="_blank" rel="noopener noreferrer" class="social-link instagram">
                     <i class="fab fa-instagram"></i>
                 </a>
-                <a href="https://t.me/PMPclub" target="_blank" class="social-link telegram">
+                <a href="https://t.me/PMPclub" target="_blank" rel="noopener noreferrer" class="social-link telegram">
                     <i class="fab fa-telegram"></i>
                 </a>
-                <a href="https://www.linkedin.com/company/pmpiran/?viewAsMember=true" target="_blank" class="social-link linkedin">
+                <a href="https://www.linkedin.com/company/pmpiran/?viewAsMember=true" target="_blank" rel="noopener noreferrer" class="social-link linkedin">
                     <i class="fab fa-linkedin"></i>
                 </a>
             </div>
@@ -584,7 +591,7 @@
             <div class="founder-linkedin">
                 <h3 class="text-xl font-bold mb-4 text-center">لینکدین مدیر عامل</h3>
                 <div class="flex justify-center">
-                    <a href="https://www.linkedin.com/in/mehdi-moein/" target="_blank" class="social-link linkedin">
+                    <a href="https://www.linkedin.com/in/mehdi-moein/" target="_blank" rel="noopener noreferrer" class="social-link linkedin">
                         <i class="fab fa-linkedin"></i>
                     </a>
                 </div>
@@ -741,6 +748,15 @@
             });
         }
         
+        // Changing the selected set invalidates the rendered voting grid and results.
+        function invalidateFruitVotes() {
+            fruitsRendered = false;
+            userVotes = {};
+            document.getElementById('tab-vote').classList.add('disabled');
+            document.getElementById('tab-results').classList.add('disabled', 'hidden');
+            resultsSection.classList.add('hidden');
+        }
+
         // Toggle fruit selection
         function toggleFruitSelection(fruit) {
             const index = selectedFruits.findIndex(f => f.name === fruit.name);
@@ -748,10 +764,12 @@
             if (index === -1) {
                 if (selectedFruits.length < 10) {
                     selectedFruits.push(fruit);
+                    invalidateFruitVotes();
                     document.querySelector(`.fruit-option[data-fruit="${fruit.name}"]`).classList.add('selected');
                 }
             } else {
                 selectedFruits.splice(index, 1);
+                invalidateFruitVotes();
                 document.querySelector(`.fruit-option[data-fruit="${fruit.name}"]`).classList.remove('selected');
             }
             
@@ -771,6 +789,10 @@
             }
 
             currentGroupName = groupName;
+            selectedFruits = [];
+            invalidateFruitVotes();
+            selectionCount.textContent = '0 میوه انتخاب شده از ۱۰ میوه';
+            nextToInfoButton.disabled = true;
             displayGroupName.textContent = `نام گروه: ${currentGroupName}`;
             displayGroupName2.textContent = `نام گروه: ${currentGroupName}`;
             displayGroupName3.textContent = `نام گروه: ${currentGroupName}`;
@@ -793,12 +815,13 @@
         });
 
         nextToVoteButton.addEventListener('click', function() {
-            switchTab('vote');
+            if (selectedFruits.length !== 10) return;
             if (!fruitsRendered) {
                 renderFruits();
                 fruitsRendered = true;
                 enableTab('vote');
             }
+            switchTab('vote');
         });
 
         submitVotesButton.addEventListener('click', function() {
@@ -844,6 +867,7 @@
         // ذخیره نتایج در localStorage
         saveToStorageButton.addEventListener('click', function() {
             const velocity = velocityInput.value ? parseInt(velocityInput.value) : 0;
+            const totalPoints = Object.values(userVotes).reduce((sum, points) => sum + points, 0);
             saveResultsToStorage(currentGroupName, userVotes, totalPoints, velocity);
             alert('نتایج با موفقیت در گزارش‌ها ذخیره شد.');
         });
@@ -1043,21 +1067,20 @@
             reports.reverse().forEach(report => {
                 const row = document.createElement('tr');
                 
-                row.innerHTML = `
-                    <td>${report.timestamp}</td>
-                    <td>${report.groupName}</td>
-                    <td>${report.totalPoints}</td>
-                    <td>
-                        <button class="view-details-btn text-blue-500 hover:text-blue-700" data-id="${report.id}">
-                            مشاهده جزئیات
-                        </button>
-                    </td>
-                    <td>
-                        <button class="delete-report-btn text-red-500 hover:text-red-700" data-id="${report.id}">
-                            حذف
-                        </button>
-                    </td>
-                `;
+                // Stored values (including group names) are data, never HTML.
+                for (const value of [report.timestamp, report.groupName, report.totalPoints]) {
+                    row.insertCell().textContent = value ?? '';
+                }
+                const makeAction = (className, label) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = className;
+                    button.dataset.id = String(report.id);
+                    button.textContent = label;
+                    row.insertCell().appendChild(button);
+                };
+                makeAction('view-details-btn text-blue-500 hover:text-blue-700', 'مشاهده جزئیات');
+                makeAction('delete-report-btn text-red-500 hover:text-red-700', 'حذف');
                 
                 reportsTableBody.appendChild(row);
             });
@@ -1085,26 +1108,16 @@
             
             if (!report) return;
             
-            let detailsHtml = `
-                <h3 class="text-xl font-bold mb-4">جزئیات گزارش: ${report.groupName}</h3>
-                <p><strong>تاریخ:</strong> ${report.timestamp}</p>
-                <p><strong>امتیاز کل:</strong> ${report.totalPoints}</p>
-                <p><strong>تعداد سالاد (ولاسیتی):</strong> ${report.velocity || 'ثبت نشده'}</p>
-                <div class="mt-4">
-                    <h4 class="font-bold mb-2">امتیازهای میوه‌ها:</h4>
-                    <ul>
-            `;
-            
-            for (const [fruit, points] of Object.entries(report.votes)) {
-                detailsHtml += `<li>${fruit}: ${points} امتیاز</li>`;
-            }
-            
-            detailsHtml += `
-                    </ul>
-                </div>
-            `;
-            
-            alert(detailsHtml);
+            const details = [
+                `جزئیات گزارش: ${report.groupName}`,
+                `تاریخ: ${report.timestamp}`,
+                `امتیاز کل: ${report.totalPoints}`,
+                `تعداد سالاد (ولاسیتی): ${report.velocity || 'ثبت نشده'}`,
+                '',
+                'امتیازهای میوه‌ها:',
+                ...Object.entries(report.votes || {}).map(([fruit, points]) => `${fruit}: ${points} امتیاز`)
+            ];
+            alert(details.join('\n'));
         }
 
         // حذف گزارش
@@ -1129,12 +1142,19 @@
                 return;
             }
             
-            let csvContent = "تاریخ,نام گروه,امتیاز کل,تعداد سالاد\n";
-            
-            reports.forEach(report => {
-                csvContent += `"${report.timestamp}","${report.groupName}",${report.totalPoints},${report.velocity || ''}\n`;
-            });
-            
+            // Quote CSV cells and neutralize spreadsheet formula prefixes in text.
+            const csvCell = value => {
+                let cell = String(value ?? '');
+                if (typeof value !== 'number' && (/^[\s\uFEFF]*[=+@-]/.test(cell) || /^[\t\r\n]/.test(cell))) {
+                    cell = "'" + cell;
+                }
+                return '"' + cell.replace(/"/g, '""') + '"';
+            };
+            const rows = [
+                ['تاریخ', 'نام گروه', 'امتیاز کل', 'تعداد سالاد'],
+                ...reports.map(report => [report.timestamp, report.groupName, report.totalPoints, report.velocity ?? ''])
+            ];
+            const csvContent = '\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
@@ -1147,6 +1167,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         // فعال کردن تب گزارش‌ها
