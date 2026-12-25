@@ -13,6 +13,20 @@
 
 شبیه‌ساز به معنی تأیید Firebase، عملکرد همگام‌سازی، CDN یا خروجی وابسته به منابع آنلاین نیست.
 
+## آزمون تکمیلی مرورگر واقعی با دو نشست
+
+Playwright رسمی، Chrome/Chromium واقعی، دو مرورگر مستقل، سرور loopback و Firebase شبیه‌سازی‌شده مشترک در حافظه. درخواست‌های خارجی صفحه رد و تنظیمات ساختگی تحویل می‌شوند. این آزمون به معنی بررسی قوانین امنیتی Firebase نیست.
+
+```sh
+npm install --prefix tests --no-save --no-package-lock --ignore-scripts playwright@1.62.0
+npm exec --prefix tests -- playwright install chromium
+node tests/browser-two-context.cjs
+```
+
+به جای دانلود Chromium، می‌توان مسیر Chrome نصب‌شده را به کمک متغیر محیطی `POKER_CHROME_EXECUTABLE` تعیین کرد. Playwright پروفایل موقت تازه می‌سازد؛ نیازی به نشست مرورگر شخصی نیست. فایل‌های خروجی در پوشه نادیده‌گرفته‌شده Git یعنی `test-results/two-context/` هستند.
+
+شواهد و محدودیت‌ها: [نتیجه QA مرحله P0](QA-RESULTS.md).
+
 ## پذیرش چنددستگاهی و قوانین — Staging مستقل
 
 دو نشست مجزا با نام مصنوعی، یکی فارسی و دیگری انگلیسی. محیط آزمایشی مجاز با قوانین معادل عملیاتی استفاده شود؛ هیچ داده آزمایشی روی پروژه واقعی ثبت نشود.

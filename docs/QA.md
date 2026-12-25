@@ -14,6 +14,20 @@
 
 A mock is not Firebase. These checks do not certify cloud permissions, real-time synchronization, third-party asset loading or export behavior dependent on CDNs.
 
+## Optional real-browser two-context integration
+
+The additional test uses official Playwright, actual Chrome/Chromium, two independent browser contexts, a local loopback HTTP server, and an in-memory multi-client Firebase stub. It intercepts and blocks external page requests and serves a synthetic config. It is not authorization-rule testing.
+
+```sh
+npm install --prefix tests --no-save --no-package-lock --ignore-scripts playwright@1.62.0
+npm exec --prefix tests -- playwright install chromium
+node tests/browser-two-context.cjs
+```
+
+To use a locally installed Chrome, set `POKER_CHROME_EXECUTABLE` to its executable path instead of downloading Chromium. Playwright uses a fresh temporary profile; no signed-in browser is required. Screenshots and local artifacts are under ignored `test-results/two-context/`.
+
+Evidence and limitations: [P0 QA results](QA-RESULTS.md).
+
 ## Acceptance — staging Firebase only
 
 Use an isolated test Firebase project with the production-equivalent rules. Never add test records to the live database without approval. Two distinct browser sessions should use synthetic names.

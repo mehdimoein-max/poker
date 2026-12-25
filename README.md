@@ -61,7 +61,7 @@ python3 -m playwright install chromium
 python3 tests/browser_smoke.py
 ```
 
-The smoke suite runs against local HTML with Firebase stubs, never production. Live multi-device and Firebase authorization acceptance remain separate gates.
+The smoke suite runs against local HTML with Firebase stubs, never production. Live multi-device and Firebase authorization acceptance remain separate gates. The optional [real-browser two-context integration](docs/QA.md#optional-real-browser-two-context-integration) exercises a shared local stub without using production Firebase.
 
 ## Repository map
 
