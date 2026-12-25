@@ -34,7 +34,7 @@ class Opt extends El {
 }
 const flush=async()=>{for(let i=0;i<30;i++)await Promise.resolve()};
 
-async function loadGame({initialLang='fa',online=true,records={},href='http://127.0.0.1/online-v2.html',session=null,mode='standard'}={}) {
+async function loadGame({initialLang='fa',online=true,records={},href='http://127.0.0.1/online-v2.html',session=null,mode='standard',confirmCancel=false}={}) {
   const els={};
   for(const m of html.matchAll(/<([\w-]+)[^>]*\sid="([^"]+)"/g)) els[m[2]]=new El(m[1]);
   const $=id=>els[id]; $('timerSelect').value='0';$('capacity').value='20';
@@ -53,7 +53,7 @@ async function loadGame({initialLang='fa',online=true,records={},href='http://12
     fruitEnglish:f=>({'موز':'Banana','سیب':'Apple','خربزه':'Melon'}[f]||f),
     switch(v){lang=v;for(const [el,props] of bindings)for(const [slot,[f,n]] of props)I.apply(el,slot,f,n)}
   };
-  let listeners=[],writes=[];
+  let listeners=[],writes=[],reads=[];
   const locate=path=>path.split('/').filter(Boolean);
   const val=path=>locate(path).reduce((o,k)=>o?.[k],records);
   const snapshot=v=>({val:()=>structuredClone(v),exists:()=>v!==undefined&&v!==null,child:k=>snapshot(v?.[k])});
@@ -67,7 +67,7 @@ async function loadGame({initialLang='fa',online=true,records={},href='http://12
   function update(r,v){writes.push(['update',r.path,v]);for(const [k,x] of Object.entries(v))assign([r.path,k].filter(Boolean).join('/'),x);emit(r.path);return Promise.resolve()}
   const ref=(_d,p='')=>({path:p});
   const onValue=(r,cb)=>{let l={path:r.path,cb};listeners.push(l);queueMicrotask(()=>cb(snapshot(r.path==='.info/connected'?online:r.path==='.info/serverTimeOffset'?0:val(r.path))));return()=>{listeners=listeners.filter(x=>x!==l)}};
-  const get=r=>Promise.resolve(snapshot(val(r.path)));
+  const get=r=>{reads.push(r.path);return Promise.resolve(snapshot(val(r.path)))};
   const query=(r)=>r;
   const storage=new Map();
   if(session)storage.set('pmpiranPokerSession',JSON.stringify(session));
@@ -79,11 +79,11 @@ async function loadGame({initialLang='fa',online=true,records={},href='http://12
     window,document,Option:Opt,location,sessionStorage,URL:DownloadURL,Blob,initializeApp:()=>({}),getAuth:()=>({}),
     signInAnonymously:async()=>({user:{uid:'host'}}),setPersistence:async()=>{},browserSessionPersistence:{},
     getDatabase:()=>({}),ref,set,get,update,onValue,serverTimestamp:()=>99,runTransaction:()=>{},query,orderByChild:x=>x,
-    limitToLast:x=>x,firebaseConfig:{},setInterval:()=>{},setTimeout:()=>{},navigator:{},confirm:()=>false,crypto:{getRandomValues:x=>x.fill(1)}
+    limitToLast:x=>x,firebaseConfig:{},setInterval:()=>{},setTimeout:()=>{},navigator:{},confirm:()=>confirmCancel,crypto:{getRandomValues:x=>x.fill(1)}
   };
   await new AsyncFunction(...Object.keys(args),code)(...Object.values(args));
   await flush();
-  return {$,I,records,writes,storage,downloads,async connect(v){online=v;emit('.info/connected');await flush()}};
+  return {$,I,records,writes,reads,storage,downloads,async connect(v){online=v;emit('.info/connected');await flush()}};
 }
 test('actual online module: bilingual create, vote, reveal and consensus without changing data or active state',async()=>{
   const {$,I,records,writes,storage,downloads}=await loadGame({});
@@ -165,4 +165,28 @@ test('actual online module: question pause and Product Owner response preserve d
   assert.match($('qaProgress').textContent,/All questions are resolved/);assert.equal($('retry').disabled,false);
   await $('retry').click();await flush();assert.equal(records.activeRoomsV5[room].meta.round,2);
   assert.equal(records.activeRoomsV5[room].questions['1'].host,'سؤال من / My question');
+});
+
+test('new finished-room entrant is blocked; existing participant can resume without public metadata lookup',async()=>{
+  const room='AABBCCDDEEFF',records={activeRoomsV5:{[room]:{meta:{owner:'other',index:2,round:2,revealed:false,phase:'done',gameMode:'quick',createdAt:99,groupName:'Team',fruits:[0,1],results:{0:1,1:5}},members:{other:'Guest'}}}};
+  const first=await loadGame({initialLang:'en',records,href:'http://127.0.0.1/online-v2.html?room='+room});
+  first.$('name').value='Late QA';await first.$('enter').click();await flush();
+  assert.match(first.$('status').textContent,/only existing participants may resume/);
+  assert.equal(first.writes.length,0);
+  assert.ok(first.reads.includes('activeRoomsV5/'+room+'/meta/phase'));
+  assert.ok(!first.reads.includes('activeRoomsV5/'+room+'/meta'));
+  records.activeRoomsV5[room].members.host='Authorized QA';
+  const prior=await loadGame({initialLang:'en',records,href:'http://127.0.0.1/online-v2.html?room='+room,session:{uid:'host',code:room,name:'Authorized QA'}});
+  await prior.$('resume').click();await flush();
+  assert.equal(prior.$('roomCode').textContent,room);
+  assert.match(prior.$('total').textContent,/6 SP/);
+});
+test('explicit owner cancellation of unstarted lobby returns to entry and forgets old session',async()=>{
+  const {$,records,storage}=await loadGame({initialLang:'en',confirmCancel:true});
+  $('chooseCreate').click();$('name').value='QA Owner';await $('enter').click();await flush();
+  const room=Object.keys(records.activeRoomsV5)[0];assert.ok(room);
+  await $('cancelLobby').click();await flush();
+  assert.equal(records.activeRoomsV5[room],undefined);assert.equal(storage.has('pmpiranPokerSession'),false);
+  assert.equal($('entry').hidden,false);assert.equal($('lobby').hidden,true);
+  assert.match($('status').textContent,/lobby was cancelled or closed/);
 });

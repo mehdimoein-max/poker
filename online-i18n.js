@@ -1,5 +1,6 @@
 /* Online page static UI catalog. User-entered and database values are not translated. */
 PokerI18n.initialize({
+  "لغو و پاک‌سازی لابی": "Cancel and clear lobby",
   "Planning Poker | تخمین گروهی PMPiran": "Planning Poker | PMPiran team estimation",
   "تمرین تعاملی تخمین چابک و جلسه آنلاین Planning Poker با کارت‌های استوری پوینت، گفت‌وگو و توافق تیمی.": "Interactive agile estimation exercise and online Planning Poker with story-point cards, discussion and team consensus.",
   "بازی‌های آموزشی / ۰۲": "Learning Games / 02",
@@ -35,7 +36,7 @@ PokerI18n.initialize({
   "مثال: اگر آماده‌سازی موز مرجع باشد، آناناس ممکن است به دلیل پوست سخت و دورریز بیشتر چند برابر کار داشته باشد. هیچ عدد از پیش تعیین‌شده‌ای وجود ندارد. کارت‌های ۱،۲،۳،۵،۸،۱۳،۲۰،۴۰،۱۰۰ مقیاس تقریبی با فاصله‌های بیشتر برای کارهای بزرگ‌تر هستند.": "Example: if preparing a banana is the reference, a pineapple may require several times the effort because of its tough skin and greater waste. There is no predefined answer. Cards 1, 2, 3, 5, 8, 13, 20, 40 and 100 form an approximate scale with wider intervals for larger items.",
   "فقط یک نفر بازی را می‌سازد. سایر اعضا با لینک دعوت وارد همان بازی می‌شوند؛ نیازی به ثبت‌نام نیست.": "Only one person creates the game. The other participants join the same game via its invitation link; registration is not required.",
   "حریم خصوصی:": "Privacy:",
-  "لینک دعوت را فقط با افراد مورد اعتماد به اشتراک بگذارید. عضویت با کد دعوت است، نه احراز هویت سازمانی. در همه حالت‌ها از وارد کردن اطلاعات محرمانه و نام‌های کامل خودداری کنید. در حالت آموزشی سوابق رأی باقی می‌ماند؛ در حالت تیم واقعی، حذف داده‌های اتاق به پاک‌سازی دستی میزبان پس از پایان جلسه وابسته است.": "Share the invitation only with trusted people. Membership is based on the invitation code, not organizational authentication. Do not enter confidential information or full names in any mode. Educational vote history remains stored; in real-team mode, room data is removed only if the host manually cleans up after the session.",
+  "لینک دعوت را فقط با افراد مورد اعتماد به اشتراک بگذارید. عضویت با کد دعوت در بازی فعال مجاز است؛ پس از پایان، فقط اعضای قبلی می‌توانند بازگردند. کد دعوت جایگزین احراز هویت سازمانی نیست. اطلاعات محرمانه یا نام‌های کامل وارد نکنید. در حالت آموزشی سوابق رأی باقی می‌ماند؛ در حالت تیم واقعی، حذف داده‌های اتاق به پاک‌سازی دستی میزبان پس از پایان جلسه وابسته است.": "Share the invitation link only with trusted people. Joining by code is allowed while a game is active; after completion, only existing members may resume. An invitation code is not organizational authentication. Do not enter confidential data or full names. Learning mode retains voting records; real-team room deletion depends on manual cleanup by the host after the game ends.",
   "تمرین محلی (بدون رأی‌گیری هم‌زمان)": "Local exercise (no simultaneous voting)",
   "۱. اعضای تیم": "1. Team members",
   "کپی لینک دعوت": "Copy invitation link",
