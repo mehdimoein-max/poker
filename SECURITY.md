@@ -23,3 +23,8 @@ Contact the project maintainer privately through an established PMPiran contact 
 3. Decide whether anonymous invite-based joining is acceptable; if not, implement explicit room membership approval and stronger authentication.
 4. Audit external dependencies and pin/vendor them where feasible; retain secure transport.
 5. Apply approved changes to staging, verify exports and active-room compatibility, then obtain release approval.
+
+
+## Confirmed in emulator
+
+The local official rules emulator confirmed hidden-vote protections and owner/PO authorization, but also confirmed known-code metadata access, self-joining after completion, historical revealed votes accessible to late members, and Team task text accessible in metadata. Abandoned-lobby cleanup/expiry is not available. These are release gates, not fixed vulnerabilities in this branch. See the [actual rule-test evidence and decision checklist](docs/QA-RESULTS.md).

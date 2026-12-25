@@ -27,6 +27,17 @@ node tests/browser-two-context.cjs
 
 شواهد و محدودیت‌ها: [نتیجه QA مرحله P0](QA-RESULTS.md).
 
+## آزمون Emulator رسمی قواعد Realtime Database
+
+فقط پروژه demo و loopback. نسخهٔ آزموده‌شده: CLI 13.35.1، Rules Unit Testing 4.0.1، Firebase SDK 11.10.0 با Java 17. برای این آزمون اختیاری، Node پشتیبانی‌شده مانند 22 را استفاده کنید؛ نسخه‌های جدید CLI ممکن است Java جدیدتر بخواهند. ورود حساب Firebase یا استقرار لازم نیست.
+
+```sh
+npm install --prefix tests --no-save --no-package-lock --ignore-scripts firebase-tools@13.35.1 @firebase/rules-unit-testing@4.0.1 firebase@11.10.0
+./tests/node_modules/.bin/firebase emulators:exec --only database --project demo-poker-qa-local --config firebase.emulator.json --non-interactive "node tests/emulator-rules.cjs"
+```
+
+در PowerShell ویندوز از `./tests/node_modules/.bin/firebase.cmd` استفاده کنید. آزمون، آدرس غیر loopback و پروژه خارج demo را رد می‌کند. ریسک‌های تأییدشده مانع انتشارند، نه الزامات پذیرفته‌شده. [نتیجه QA](QA-RESULTS.md).
+
 ## پذیرش چنددستگاهی و قوانین — Staging مستقل
 
 دو نشست مجزا با نام مصنوعی، یکی فارسی و دیگری انگلیسی. محیط آزمایشی مجاز با قوانین معادل عملیاتی استفاده شود؛ هیچ داده آزمایشی روی پروژه واقعی ثبت نشود.

@@ -28,6 +28,17 @@ To use a locally installed Chrome, set `POKER_CHROME_EXECUTABLE` to its executab
 
 Evidence and limitations: [P0 QA results](QA-RESULTS.md).
 
+## Official Realtime Database rule emulator
+
+Use a demo project and loopback only. The tested local-compatible setup is CLI 13.35.1 / Rules Unit Testing 4.0.1 / Firebase SDK 11.10.0 with Java 17. For this optional test, use a supported Node runtime (e.g. Node 22). Newer CLI versions may require a newer Java runtime. No Firebase login or deployment is needed.
+
+```sh
+npm install --prefix tests --no-save --no-package-lock --ignore-scripts firebase-tools@13.35.1 @firebase/rules-unit-testing@4.0.1 firebase@11.10.0
+./tests/node_modules/.bin/firebase emulators:exec --only database --project demo-poker-qa-local --config firebase.emulator.json --non-interactive "node tests/emulator-rules.cjs"
+```
+
+On Windows PowerShell, invoke `./tests/node_modules/.bin/firebase.cmd` instead. The test refuses non-loopback emulator hosts and non-demo project IDs. Its confirmed risks are release gates, not accepted product behavior. See [QA results](QA-RESULTS.md).
+
 ## Acceptance — staging Firebase only
 
 Use an isolated test Firebase project with the production-equivalent rules. Never add test records to the live database without approval. Two distinct browser sessions should use synthetic names.
