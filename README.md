@@ -9,12 +9,10 @@
 
 ## Choose your way to play
 
-**Review branch:** The unified bilingual version is proposed here. Public links below preserve the existing production entry points, but those links show the currently deployed version until a release is approved.
-
 | Entry | Purpose |
 | --- | --- |
-| [Start / local exercise](https://mehdimoein-max.github.io/poker/) | One device, a guided fruit-salad exercise and locally stored reports |
-| [Online team session](https://mehdimoein-max.github.io/poker/online-v2.html) | Multiple participants, invite link or room code, simultaneous votes and agreement |
+| [Online team session (recommended)](https://mehdimoein-max.github.io/poker/online-v2.html) | Each participant joins on their own device via link/code; independent votes stay hidden until reveal, with Product Owner questions and team consensus. |
+| [Single-device practice](https://mehdimoein-max.github.io/poker/) | One shared laptop for instructor-led practice; facilitator manually enters agreed estimates; reports stay in that browser. No Firebase dependency, but visual assets and image export may require internet. |
 
 Both game interfaces offer **Persian / English**, with RTL/LTR layout and a browser-local language preference. Change language without reloading or switching rooms. An English user can join the same room as a Persian user. Existing results, room identifiers, query parameters and public URLs are retained. User-entered names, questions and tasks are never machine-translated.
 
